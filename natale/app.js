@@ -14,8 +14,8 @@ const SceneApi = loadedScene() || {
   reduced: true,
   reveal(el, open){ el.classList.toggle('open', open); el.inert = !open; },
   stepSwap(oldEl, newEl, direction, commit){ commit(); },
-  finale(els, captions, done){ done(); },
-  popIn(){}, starFlash(){}, progress(){}, react(){}, startIntro: showFormFallback
+  beginFinale(){ return {succeed(outcome, done){ done(); }, fail(){ return Promise.resolve(); }}; },
+  progress(){}, react(){}, startIntro: showFormFallback
 };
 
 // ====== CONFIGURAZIONE ======
@@ -346,19 +346,12 @@ function showResult(payload, opts){
     sNote.hidden = false;
   }
 
-  SceneApi.finale(
-    {screen: $('sealScreen'), envelope: $('envelope'), caption: $('sealCaption'), canvas: $('burst')},
-    ["Pieghiamo il biglietto...", "...lo chiudiamo nella busta...", attending ? "...ed è consegnato!" : "...e ti teniamo il posto per l'anno prossimo."],
-    () => {
-      form.hidden = true;
-      progress.hidden = true;
-      progressLabel.hidden = true;
-      $('success').hidden = false;
-      card.scrollIntoView({behavior: 'auto', block: 'nearest'});
-      SceneApi.popIn(stamp);
-      SceneApi.starFlash();
-      $('successTitle').focus({preventScroll: true});
-    });
+  form.hidden = true;
+  progress.hidden = true;
+  progressLabel.hidden = true;
+  $('success').hidden = false;
+  card.scrollIntoView({behavior: 'auto', block: 'nearest'});
+  $('successTitle').focus({preventScroll: true});
 }
 
 function resetSubmit(){
@@ -366,7 +359,14 @@ function resetSubmit(){
   submitBtn.textContent = "Invia la risposta";
 }
 
+// Spedisce la risposta e ne verifica l'arrivo. Restituisce 'ok' | 'caveat' (non confermato ma probabilmente
+// arrivato) | 'fail'. Non tocca la pagina: ci pensa il chiamante, in accordo con il finale.
 async function submitPayload(payload){
+  // Solo in locale, per la verifica a mano del finale che si riapre: ?simula=fallimento
+  if(DEV_FAIL){
+    await new Promise(r => setTimeout(r, 1500));
+    return 'fail';
+  }
   let networkError = false;
   if(SCRIPT_READY){
     try{
@@ -391,18 +391,27 @@ async function submitPayload(payload){
     state = await confirmSignup(payload.email);
   }
   if(state === 'no'){
-    resetSubmit();
-    formError.textContent = networkError
+    lastSubmitError = networkError
       ? "Sembra esserci un problema di connessione. Controlla la rete e riprova, oppure scrivi ad Arturo."
       : "Non siamo riusciti a registrare la risposta. Riprova tra poco, oppure scrivi ad Arturo.";
-    formError.classList.add('show');
-    return;
+    return 'fail';
   }
-  showResult(payload, {caveat: state === 'unknown' && SCRIPT_READY});
+  return state === 'unknown' && SCRIPT_READY ? 'caveat' : 'ok';
+}
+let lastSubmitError = "";
+const DEV_FAIL = ['localhost', '127.0.0.1'].indexOf(location.hostname) !== -1
+  && new URLSearchParams(location.search).get('simula') === 'fallimento';
+
+// Didascalie del finale (provvisorie, come i testi di prima).
+function finaleCaptions(attending){
+  return ["Pieghiamo il biglietto...", "...lo chiudiamo nella busta...",
+    attending ? "...ed è consegnato!" : "...e ti teniamo il posto per l'anno prossimo."];
 }
 
+let submitting = false;   // un secondo tocco su "Invia" durante il finale non fa nulla
 form.addEventListener('submit', async e => {
   e.preventDefault();
+  if(submitting) return;
   formError.classList.remove('show');
 
   if(!validateFirstStep()){
@@ -414,20 +423,42 @@ form.addEventListener('submit', async e => {
   $('err-accetto').classList.toggle('show', missingAccept);
   if(missingAccept) return;
 
-  // Chi non viene invia dal primo passo, senza essere passato da "Avanti".
-  if(currentIndex === 0 && !(await checkDuplicate(submitBtn))) return;
+  submitting = true;
+  let keepLocked = false;   // a invio riuscito la pagina non accetta altri invii
+  try{
+    // Chi non viene invia dal primo passo, senza essere passato da "Avanti".
+    if(currentIndex === 0 && !(await checkDuplicate(submitBtn))) return;
 
-  const payload = buildPayload();
+    const payload = buildPayload();
+    const captions = finaleCaptions(attending);
 
-  // anti-spam: honeypot + invio troppo rapido (finto successo, nessun invio)
-  if($('website').value.trim() || (Date.now() - formStartedAt) < 3000){
-    showResult(payload, {});
-    return;
+    // anti-spam: honeypot + invio troppo rapido (finto successo, nessun invio)
+    if($('website').value.trim() || (Date.now() - formStartedAt) < 3000){
+      const fake = SceneApi.beginFinale({attending: attending, captions: captions});
+      keepLocked = true;
+      fake.succeed('ok', () => showResult(payload, {}));
+      return;
+    }
+
+    // Il finale parte subito, al tocco: la piega e la ceralacca riempiono l'attesa della rete.
+    submitBtn.disabled = true;
+    setLoadingLabel(submitBtn, "Invio in corso");
+    const fin = SceneApi.beginFinale({attending: attending, captions: captions});
+    const outcome = await submitPayload(payload);
+    if(outcome === 'fail'){
+      await fin.fail();
+      resetSubmit();
+      formError.textContent = lastSubmitError || "Non siamo riusciti a registrare la risposta. Riprova tra poco, oppure scrivi ad Arturo.";
+      formError.classList.add('show');
+      formError.scrollIntoView({behavior: 'auto', block: 'nearest'});
+      submitBtn.focus({preventScroll: true});
+      return;
+    }
+    keepLocked = true;
+    fin.succeed(outcome, () => showResult(payload, {caveat: outcome === 'caveat'}));
+  }finally{
+    if(!keepLocked) submitting = false;
   }
-
-  submitBtn.disabled = true;
-  setLoadingLabel(submitBtn, "Invio in corso");
-  submitPayload(payload);
 });
 
 // L'indirizzo è composto qui e non compare intero nell'HTML,

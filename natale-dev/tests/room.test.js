@@ -27,5 +27,5 @@ test('la stanza copre tutta la vista, anche estesa', () => {
 
 test('il fuoco resta al centro della composizione', () => {
   assert.deepStrictEqual(R.FIRE, {x: 45, y: 113});
-  assert.deepStrictEqual(R.SPOTS, {trex: {x: -3, y: 97}, bronto: {x: 55, y: 98}, mailbox: {x: 70, y: 96}});
+  assert.deepStrictEqual(R.SPOTS, {trex: {x: -3, y: 97}, bronto: {x: 55, y: 98}, mailbox: {x: 38, y: 96}});
 });

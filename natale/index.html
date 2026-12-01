@@ -14,7 +14,7 @@
 <meta name="description" content="La cena di Natale tra amici: facci sapere se ci sei.">
 <meta name="theme-color" content="#1a100b">
 <link rel="preload" href="fonts/pixelify-sans.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 <canvas id="sceneCanvas" aria-hidden="true"></canvas>
@@ -176,22 +176,14 @@
   </main>
 </div>
 
-<!-- finale: la busta che si chiude con la ceralacca -->
-<div class="seal-screen" id="sealScreen" role="status" hidden>
-  <canvas id="burst" aria-hidden="true"></canvas>
-  <div class="envelope" id="envelope" aria-hidden="true">
-    <div class="env-letter"></div>
-    <div class="env-front"></div>
-    <div class="env-flap"></div>
-    <div class="env-wax">★</div>
-  </div>
-  <p class="seal-caption" id="sealCaption">Pieghiamo il biglietto...</p>
-</div>
+<!-- finale: didascalia e "Salta" sopra la scena (il disegno è sul canvas della scena) -->
+<section class="finale" id="finale" hidden><p id="finaleCaption" role="status"></p><button type="button" class="finale-skip" id="finaleSkip">Salta ›</button></section>
 
-<script src="pixel/sprites.js?v=5"></script>
+<script src="pixel/sprites.js?v=6"></script>
 <script src="pixel/engine.js?v=4"></script>
-<script src="pixel/room.js?v=4"></script>
-<script src="scene.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="pixel/room.js?v=5"></script>
+<script src="pixel/finale-flow.js?v=1"></script>
+<script src="scene.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

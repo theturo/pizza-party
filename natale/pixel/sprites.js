@@ -182,9 +182,165 @@ var GIFT=[
 "oRRRYRRro",
 "orrrYrrro",
 "ooooooooo"];
+// ---- Finale: biglietto, busta, ceralacca, cassetta delle lettere (disegnati a mano, solo lettere della palette) ----
+// Foglio piegato in tre tempi: LETTER (13x14), LETTER_FOLD1 (13x8), LETTER_FOLD2 (13x5).
+var LETTER=[
+"ooooooooooooo",
+"oWWWWWWWWWWWo",
+"oWwwwwwwwwwWo",
+"oWWWWWWWWWWWo",
+"oWwwwwwwwwwWo",
+"oWWWWWWWWWWWo",
+"oWwwwwwwwwwWo",
+"oWWWWWWWWWWWo",
+"oWwwwwwwWWWWo",
+"oWWWWWWWWWWWo",
+"oWWWWWWWWWWWo",
+"oWWWWWWWWWWWo",
+"owwwwwwwwwwwo",
+"ooooooooooooo"];
+var LETTER_FOLD1=[
+"ooooooooooooo",
+"oWWWWWWWWWWWo",
+"oWwwwwwwwwwWo",
+"oWWWWWWWWWWWo",
+"owwwwwwwwwwwo",
+"oWWWWWWWWWWWo",
+"oWwwwwwwwwwWo",
+"ooooooooooooo"];
+var LETTER_FOLD2=[
+"ooooooooooooo",
+"oWWWWWWWWWWWo",
+"oWwwwwwwwwwWo",
+"owwwwwwwwwwwo",
+"ooooooooooooo"];
+// Busta aperta (15x12: aletta alzata, bordo del biglietto in vista) e chiusa (15x10: aletta a V).
+var ENVELOPE_OPEN=[
+"......ooo......",
+"....oowwwoo....",
+"..oowwwwwwwoo..",
+"oowwwWWWWWwwwoo",
+"owwWWWWWWWWWwwo",
+"ooooooooooooooo",
+"oWWWWWWWWWWWWWo",
+"oWWWWWWWWWWWWWo",
+"oWWWWWWWWWWWWWo",
+"oWWWWWWWWWWWWWo",
+"owwwwwwwwwwwwwo",
+"ooooooooooooooo"];
+var ENVELOPE_SEALED=[
+"ooooooooooooooo",
+"oWwWWWWWWWWWwWo",
+"oWWwWWWWWWWwWWo",
+"oWWWwWWWWWwWWWo",
+"oWWWWwWWWwWWWWo",
+"oWWWWWwWwWWWWWo",
+"oWWWWWWwWWWWWWo",
+"oWWWWWWWWWWWWWo",
+"owwwwwwwwwwwwwo",
+"ooooooooooooooo"];
+// Ceralacca 5x5: sull'ENVELOPE_SEALED va a (5,3), così copre la punta della V.
+var SEAL=[
+".ooo.",
+"oPRRo",
+"oRYRo",
+"orRro",
+".ooo."];
+// Cassetta delle lettere 14x28: agrifoglio e neve in cima, fessura oro alla riga 14, cartellino, palo di legno.
+var MAILBOX=[
+"...ooo..ooo...",
+"..oGLGooGLGo..",
+"..ogGRRRRGgo..",
+"..oWWWWWWWWo..",
+".oWWWWWWWWWWo.",
+"oWWWwWWWWwWWWo",
+"oPRRRRRRRRRRro",
+"oPRRRRRRRRRRro",
+"oRRRRRRRRRRRro",
+"oRRRRRRRRRRRro",
+"oRRRRRRRRRRRro",
+"oRRRRRRRRRRRro",
+"oRRRRRRRRRRRro",
+"oRRYYYYYYYYRro",
+"oRRYooooooYRro",
+"oRRYYYYYYYYRro",
+"oRRRRRRRRRRRro",
+"oRRRRRRRRRRRro",
+"oRRRWWWWWWRRro",
+"oRRRWwWwwWRRro",
+"oRRRWWWWWWRRro",
+"orrrrrrrrrrrro",
+"oooooooooooooo",
+".....oBbo.....",
+".....oBbo.....",
+".....oBbo.....",
+".....oBbo.....",
+"....oBBbbo...."];
+// BRONTO_STRETCH: il brontosauro allunga il collo in avanti e in basso, verso la cassetta.
+// Va disegnato a (x - 11, y) rispetto all'origine del BRONTO (11 colonne di margine a sinistra).
+// Bocca (centro della riga della bocca): colonna 8, riga 14, cioè (-3, +14) dall'origine del BRONTO,
+// contro (+8, +8) del BRONTO normale: circa 11 px più a sinistra e 6 più in basso.
+var BRONTO_STRETCH_OFFSET={x:-11,y:0};
+var BRONTO_STRETCH_MOUTH={x:8,y:14};
+var BRONTO_STRETCH=[
+"",
+"",
+"",
+"",
+"",
+"",
+"......oooooo",
+"....ooUUUUUUoo",
+"...oUUVVVVVVVUo",
+"..oUVVVkkkVVVVVo",
+".oUVVVkVVVkVVVVVo",
+"oUVVVVVVVVVVVVVVo",
+"oVVVcVVVVVVVVVVVooo",
+"ovVVVVkVVVVkVVVVoUUoo",
+"ovVVVVVkkkkVVVVVoVVUUoo",
+".ovVVVVVVVVVVVVvoVVVVUUoo",
+"..oovvVVVVVVVVvooVVVVVWRWoo",
+"....oovvVVVVVvo.ovvVVWRWVUUoo",
+".................ovvWRWVVVVUUoo",
+".................ovWRWVVVVVVVUUoo",
+"..................oRWVVVVVVVVVVUoo",
+"..................oWvVVVVVVVVVVoooo",
+"...................ovvVVVVVVVVVVUUUoo",
+"...................oQSSSSSSSSSSSSSSSUUoo",
+"..................oQSSWSSSWSSSWSSSWSSSVUoo",
+".................oQSSSSSSSSSSSSSSSSSSSSVVUo",
+".................oQSWSSSWSSSWSSSWSSSWSSVVVUo",
+"................oQSSSSSSSSSSSSSSSSSSSSSsVVVUoo",
+"................oWWWWWWWWWWWWWWWWWWWWWWsVVVVVUoo",
+"................oEEEEEEEEEEEEEEEEEEEEvvvVVVVVVVUoooo",
+".................oEEEEEEEEEEEEEEEEEvvvvvvVVVVVVVVVVUo",
+"..................oovvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvo",
+"..................ovVVVvo....ovVVVvo...oovvvvvvvvoo",
+"..................ovVVVvo....ovVVVvo.....oooooooo",
+"..................ovVVVvo....ovVVVvo",
+"..................ovVVVvo....ovVVVvo",
+".................ovvVVVvvo..ovvVVVvvo",
+".................oWoWoWoWo..oWoWoWoWo",
+"..................o.o.o.o....o.o.o.o"];
+// TREX_STAMP: braccio che preme il timbro sul sigillo. Ancora a (x + 28, y + 21) del TREX, come TREX_ARM_POINT.
+// La base del timbro (colonne 13-19, righe 7-9, centro colonna 16) cade su circa (+41, +126) quando è premuto; alzato si disegna 3 px più in alto.
+var TREX_STAMP=[
+".oo............ooo...",
+"oRRoo.........oBBBo..",
+"oRRRRooo.....ooBbbo..",
+".oRRRRGGoooooGGGBbbo.",
+"..oRRRGGGGGGGGGGGbbo.",
+"...oGGGGGGGGGGGGGobo.",
+"....ooooooGGGGGooboo.",
+"..........oooRRRRRRRo",
+"............orrrrrrro",
+".............ooooooo."];
   const api = { PAL: PAL, TREX: TREX, TREX_ARM_WAVE1: TREX_ARM_WAVE1, TREX_ARM_WAVE2: TREX_ARM_WAVE2, TREX_ARM_POINT: TREX_ARM_POINT, BRONTO: BRONTO,
     MINI_TREX_WALK1: MINI_TREX_WALK1, MINI_TREX_WALK2: MINI_TREX_WALK2, MINI_TREX_HOP: MINI_TREX_HOP,
-    MINI_TREX_CHEER: MINI_TREX_CHEER, MINI_TREX_SAD: MINI_TREX_SAD, GIFT: GIFT };
+    MINI_TREX_CHEER: MINI_TREX_CHEER, MINI_TREX_SAD: MINI_TREX_SAD, GIFT: GIFT,
+    LETTER: LETTER, LETTER_FOLD1: LETTER_FOLD1, LETTER_FOLD2: LETTER_FOLD2, ENVELOPE_OPEN: ENVELOPE_OPEN, ENVELOPE_SEALED: ENVELOPE_SEALED,
+    SEAL: SEAL, MAILBOX: MAILBOX, BRONTO_STRETCH: BRONTO_STRETCH, BRONTO_STRETCH_OFFSET: BRONTO_STRETCH_OFFSET,
+    BRONTO_STRETCH_MOUTH: BRONTO_STRETCH_MOUTH, TREX_STAMP: TREX_STAMP };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PixelSprites = api;
 })(this);

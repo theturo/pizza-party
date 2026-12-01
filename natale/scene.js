@@ -2,8 +2,6 @@
 // Nessuna dipendenza esterna. Con "riduci movimento" attivo nel sistema, tutto resta fermo.
 const Scene = (() => {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
   const $ = id => document.getElementById(id);
 
   const DIM = .45;          // velo scuro dietro il modulo
@@ -11,6 +9,32 @@ const Scene = (() => {
   const LEAVE_MS = 500;     // uscita dei dinosauri
   const SHEET_DELAY = 250, SHEET_MS = 550;   // il foglio sale: 250 + 550 = 800 ms in tutto
   const TREX_W = 40;
+
+  // Il canvas della scena è uno solo: lo prepara startIntro, lo usano intro, modulo e finale.
+  // `override`, se impostato, disegna al posto del disegno dell'intro (è il finale a usarlo).
+  const stage = {ctx: null, canvas: null, view: () => null, t0: 0, override: null, redraw: () => {}};
+
+  // T-rex (con un braccio a scelta) e brontosauro, a coordinate di composizione + (ox, oy).
+  // o: {dxT, dxB} scarti orizzontali (uscita), arm: 'point' | 'wave' | 'stamp', stampDy,
+  //    stretch (collo allungato), still (T-rex senza saltello).
+  function drawDinos(ctx, view, t, o){
+    const P = PixelSprites, R = PixelRoom, E = PixelEngine;
+    const tx = view.ox + R.SPOTS.trex.x + (o.dxT || 0), ty = view.oy + R.SPOTS.trex.y;
+    const bx = view.ox + R.SPOTS.bronto.x + (o.dxB || 0), by = view.oy + R.SPOTS.bronto.y;
+    const bob = reduced || o.still ? 0 : Math.floor(t / 600) % 2;
+    const nod = reduced ? 0 : Math.floor(t / 350) % 2;
+    const wag = reduced ? 0 : Math.floor(t / 260) % 2;
+    if(o.stretch){
+      const off = P.BRONTO_STRETCH_OFFSET;
+      E.drawSprite(ctx, P.BRONTO_STRETCH, bx + off.x, by + off.y, {dy: (c, r) => c >= 42 && r >= 27 ? -wag : 0});
+    }else{
+      E.drawSprite(ctx, P.BRONTO, bx, by, {dy: (c, r) => r < 13 ? nod : (c >= 31 && r >= 27 ? -wag : 0)});
+    }
+    E.drawSprite(ctx, P.TREX, tx, ty, {dy: (c, r) => r < 31 ? -bob : 0});
+    if(o.arm === 'stamp') E.drawSprite(ctx, P.TREX_STAMP, tx + 28, ty + 21 - bob + (o.stampDy || 0));
+    else if(o.arm === 'wave') E.drawSprite(ctx, Math.floor(t / 200) % 2 ? P.TREX_ARM_WAVE2 : P.TREX_ARM_WAVE1, tx + 28, ty + 17 - bob);
+    else E.drawSprite(ctx, P.TREX_ARM_POINT, tx + 28, ty + 21 - bob);
+  }
 
   // ---- Intro: stanza, T-rex e brontosauro su un canvas a risoluzione logica ----------------
   function startIntro(opts){
@@ -35,29 +59,28 @@ const Scene = (() => {
       intro.style.setProperty('--s', view.scale + 'px');
       intro.style.setProperty('--comp-x', (left + view.ox * view.scale) + 'px');
       intro.style.setProperty('--comp-y', (top + view.oy * view.scale) + 'px');
+      const fin = $('finale');
+      if(fin){
+        fin.style.setProperty('--s', view.scale + 'px');
+        fin.style.setProperty('--comp-x', (left + view.ox * view.scale) + 'px');
+        fin.style.setProperty('--comp-y', (top + view.oy * view.scale) + 'px');
+      }
     }
 
     function dinos(t, slideT){
-      const ox = view.ox, oy = view.oy;
-      const tx = ox + R.SPOTS.trex.x, ty = oy + R.SPOTS.trex.y;
-      const bx = ox + R.SPOTS.bronto.x, by = oy + R.SPOTS.bronto.y;
+      const tx = view.ox + R.SPOTS.trex.x, bx = view.ox + R.SPOTS.bronto.x;
       let dxT = 0, dxB = 0;
       if(slideT > 0){
         const k = Math.min(1, slideT / LEAVE_MS), e = k * k;
         dxT = -Math.round(e * (tx + TREX_W + 2));
         dxB = Math.round(e * (view.cols - bx + 2));
       }
-      const bob = reduced ? 0 : Math.floor(t / 600) % 2;
-      const nod = reduced ? 0 : Math.floor(t / 350) % 2;
-      const wag = reduced ? 0 : Math.floor(t / 260) % 2;
       const point = reduced || (t % 4600) >= 3000;
-      PixelEngine.drawSprite(ctx, P.BRONTO, bx + dxB, by, {dy: (c, r) => r < 13 ? nod : (c >= 31 && r >= 27 ? -wag : 0)});
-      PixelEngine.drawSprite(ctx, P.TREX, tx + dxT, ty, {dy: (c, r) => r < 31 ? -bob : 0});
-      if(point) PixelEngine.drawSprite(ctx, P.TREX_ARM_POINT, tx + dxT + 28, ty + 21 - bob);
-      else PixelEngine.drawSprite(ctx, Math.floor(t / 200) % 2 ? P.TREX_ARM_WAVE2 : P.TREX_ARM_WAVE1, tx + dxT + 28, ty + 17 - bob);
+      drawDinos(ctx, view, t, {dxT: dxT, dxB: dxB, arm: point ? 'point' : 'wave'});
     }
 
     function render(now){
+      if(stage.override){ stage.override(now); return; }
       const t = reduced ? 0 : now - t0;
       let slide = 0;
       if(mode === 'leave'){
@@ -109,6 +132,9 @@ const Scene = (() => {
       setTimeout(finish, SHEET_DELAY + SHEET_MS);
     }
 
+    stage.ctx = ctx; stage.canvas = canvas; stage.t0 = t0;
+    stage.view = () => view;
+    stage.redraw = () => { lastDraw = -1e9; render(performance.now()); run(); };
     if(!resume) page.inert = true;   // finché l'intro è visibile il modulo non è raggiungibile
     layout();
     window.addEventListener('resize', () => { layout(); lastDraw = -1e9; render(performance.now()); });
@@ -143,76 +169,228 @@ const Scene = (() => {
     el.inert = !open;
   }
 
-  // Pioggia di coriandoli e stelline dal centro dello schermo.
-  function burst(canvas){
-    const ctx = canvas.getContext('2d');
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = canvas.width = canvas.clientWidth * dpr, h = canvas.height = canvas.clientHeight * dpr;
-    const colors = ['#f2c14e', '#fff0c9', '#e05a47', '#4fa36a', '#ffd98c'];
-    const parts = Array.from({length: 110}, () => {
-      const a = rnd(0, 6.283), v = rnd(180, 760) * dpr;
-      return {x: w / 2, y: h * .46, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 260 * dpr,
-              s: rnd(3, 8) * dpr, rot: rnd(0, 6), vr: rnd(-9, 9), c: colors[(Math.random() * 5) | 0], round: Math.random() < .4};
-    });
-    const t0 = performance.now(); let last = t0;
-    (function frame(now){
-      const dt = Math.min(40, now - last) / 1000, age = (now - t0) / 1000; last = now;
-      ctx.clearRect(0, 0, w, h);
-      if(age > 2.4) return;
-      for(const p of parts){
-        p.vy += 900 * dpr * dt; p.vx *= .985; p.vy *= .985;
-        p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
-        ctx.globalAlpha = Math.max(0, 1 - age / 2.4);
-        ctx.fillStyle = p.c;
-        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-        if(p.round){ ctx.beginPath(); ctx.arc(0, 0, p.s / 2, 0, 6.283); ctx.fill(); }
-        else ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2 * Math.abs(Math.cos(p.rot * 1.7)) + 1);
-        ctx.restore();
+  // ---- Finale: il biglietto entra nella busta, la ceralacca, l'imbucata nella cassetta ------------
+  // Disegna sul canvas della scena (modo 'finale'); la logica del tempo è in FinaleFlow.
+  const FIN = {sealMs: 2400, postMs: 1800, reopenMs: 900};
+  const ENV = {x: 34, y: 120};            // busta, in coordinate di composizione (angolo in alto a sinistra)
+  const MB_H = 28, MB_RISE = 6;           // altezza della cassetta e quanto sale dal pavimento
+  const ease = k => k * k * (3 - 2 * k);
+  let sheetToken = 0, deskAnim = null;
+
+  // Il foglio del modulo scende fuori vista (inverso dell'intro) e torna su.
+  function sheetOut(){
+    const page = $('page'), desk = page.querySelector('.desk'), token = ++sheetToken;
+    page.inert = true;
+    if(deskAnim){ deskAnim.cancel(); deskAnim = null; }
+    if(reduced || !desk || !desk.animate){ page.classList.add('away'); return; }
+    deskAnim = desk.animate(
+      [{transform: 'none', opacity: 1}, {transform: 'translateY(60vh)', opacity: 0}],
+      {duration: 300, easing: 'ease-in', fill: 'forwards'});
+    deskAnim.finished.then(() => { if(token === sheetToken) page.classList.add('away'); }, () => {});
+  }
+  function sheetIn(){
+    const page = $('page'), desk = page.querySelector('.desk');
+    sheetToken++;
+    if(deskAnim){ deskAnim.cancel(); deskAnim = null; }
+    page.classList.remove('away');
+    page.inert = false;
+    if(!reduced && desk && desk.animate){
+      desk.animate(
+        [{transform: 'translateY(60vh)', opacity: 0}, {transform: 'none', opacity: 1}],
+        {duration: SHEET_MS, easing: 'cubic-bezier(.2,.7,.2,1)'});
+    }
+  }
+
+  // Disegna una parte dello sprite entro una finestra (clip rettangolare, coordinate del canvas).
+  function clipped(ctx, x0, y0, x1, y1, fn){
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip();
+    fn();
+    ctx.restore();
+  }
+
+  function drawMailbox(ctx, view, rise){
+    const R = PixelRoom, mx = view.ox + R.SPOTS.mailbox.x, my = view.oy + R.SPOTS.mailbox.y;
+    clipped(ctx, 0, 0, view.cols, my + MB_H, () => PixelEngine.drawSprite(ctx, PixelSprites.MAILBOX, mx, my + rise));
+  }
+
+  // Busta chiusa, con o senza ceralacca, alla posizione (x, y) del suo angolo.
+  function drawSealedEnvelope(ctx, x, y, withSeal){
+    const P = PixelSprites, E = PixelEngine;
+    E.drawSprite(ctx, P.ENVELOPE_SEALED, x, y);
+    if(withSeal) E.drawSprite(ctx, P.SEAL, x + 5, y + 3);
+  }
+
+  // Foglio che scende nella busta aperta: step 0..4 (biglietto intero, piegato, piegato a metà, e due discese).
+  const LETTER_STEPS = [['LETTER', -17], ['LETTER_FOLD1', -11], ['LETTER_FOLD2', -8], ['LETTER_FOLD2', -2], ['LETTER_FOLD2', 3]];
+  function drawOpenEnvelope(ctx, view, step){
+    const P = PixelSprites, E = PixelEngine, ex = view.ox + ENV.x, ey = view.oy + ENV.y;
+    E.drawSprite(ctx, P.ENVELOPE_OPEN, ex, ey);
+    const [name, dy] = LETTER_STEPS[Math.max(0, Math.min(4, step))];
+    // il fronte della busta (riga 5) copre ciò che è già dentro
+    clipped(ctx, 0, 0, view.cols, ey + 5, () => E.drawSprite(ctx, P[name], ex + 1, ey + dy));
+  }
+
+  // Busta stretta nella bocca del brontosauro, a metà strada tra la sua posizione e la fessura.
+  function mouthPos(view){
+    const P = PixelSprites, R = PixelRoom, m = P.BRONTO_STRETCH_MOUTH, o = P.BRONTO_STRETCH_OFFSET;
+    return {x: view.ox + R.SPOTS.bronto.x + o.x + m.x - 13, y: view.oy + R.SPOTS.bronto.y + o.y + m.y - 3};
+  }
+
+  // Disegno della scena del finale per la fase `ph` (progresso p), sopra la stanza già disegnata.
+  function drawFinaleScene(ctx, view, t, ph, p, sealed){
+    const P = PixelSprites, E = PixelEngine, R = PixelRoom;
+    const ex = view.ox + ENV.x, ey = view.oy + ENV.y;
+    let arm = 'point', stampDy = 0, stretch = false, still = false;
+    let travel = null;   // busta in volo (si disegna sopra i dinosauri)
+
+    if(ph === 'sealing'){
+      if(p < .6){
+        drawOpenEnvelope(ctx, view, Math.min(4, Math.floor(p / .6 * 5)));
+      }else{
+        const q = (p - .6) / .4;
+        drawSealedEnvelope(ctx, ex, ey + 2, q >= .5);
+        arm = 'stamp'; still = true;
+        stampDy = (q >= .3 && q < .5) ? 0 : -3;
       }
-      requestAnimationFrame(frame);
-    })(t0);
+    }else if(ph === 'waiting'){
+      drawSealedEnvelope(ctx, ex, ey + 2, true);
+    }else if(ph === 'posting'){
+      const k = Math.min(1, p / .2);
+      drawMailbox(ctx, view, Math.round((1 - ease(k)) * MB_RISE));
+      const to = mouthPos(view);
+      if(p < .2){
+        drawSealedEnvelope(ctx, ex, ey + 2, true);
+      }else if(p < .8){
+        stretch = true;
+        const u = ease((p - .2) / .6);
+        travel = {x: Math.round(ex + (to.x - ex) * u), y: Math.round(ey + 2 + (to.y - ey - 2) * u - Math.sin(Math.PI * u) * 6), h: 10};
+      }else{
+        arm = 'wave';
+        if(p < .9){
+          const kk = (p - .8) / .1, n = Math.max(1, Math.round(10 * (1 - kk)));
+          travel = {x: to.x, y: view.oy + R.SPOTS.mailbox.y + 14 - Math.floor(n / 2), h: n};
+        }
+      }
+    }else if(ph === 'reopening'){
+      drawOpenEnvelope(ctx, view, Math.max(0, 4 - Math.floor(p * 5)));
+    }
+
+    drawDinos(ctx, view, t, {arm: arm, stampDy: stampDy, stretch: stretch, still: still});
+
+    if(travel){
+      // busta in volo: se è "infilata" nella fessura, le righe si schiacciano
+      const rows = P.ENVELOPE_SEALED, n = travel.h;
+      const sub = n >= 10 ? rows : Array.from({length: n}, (_, i) => rows[Math.floor(i * 10 / n)]);
+      E.drawSprite(ctx, sub, travel.x, travel.y);
+      if(n >= 10) E.drawSprite(ctx, P.SEAL, travel.x + 5, travel.y + 3);
+    }
+    // scintilla sulla cassetta quando la busta è dentro
+    if(ph === 'posting' && p >= .88 && p < .97){
+      const mx = view.ox + R.SPOTS.mailbox.x + 7, my = view.oy + R.SPOTS.mailbox.y - 3;
+      ctx.fillStyle = P.PAL.Y;
+      ctx.fillRect(mx, my - 2, 1, 5); ctx.fillRect(mx - 2, my, 5, 1);
+      ctx.fillStyle = P.PAL.W; ctx.fillRect(mx, my, 1, 1);
+    }
   }
 
-  // Finale: il biglietto entra nella busta, la busta si chiude, cala la ceralacca.
-  async function finale(els, captions, done){
-    if(reduced){ done(); return; }
-    els.caption.textContent = captions[0];
-    els.envelope.className = 'envelope';
-    els.screen.hidden = false;
-    els.screen.animate([{opacity: 0}, {opacity: 1}], {duration: 250});
-    await sleep(350);
-    els.envelope.classList.add('tucked');
-    await sleep(750);
-    els.envelope.classList.add('closed');
-    els.caption.textContent = captions[1];
-    await sleep(700);
-    els.envelope.classList.add('sealed');
-    await sleep(380);
-    els.envelope.animate(
-      [{transform: 'none'}, {transform: 'translateY(4px) scale(.985)'}, {transform: 'none'}],
-      {duration: 220});
-    burst(els.canvas);
-    els.caption.textContent = captions[2];
-    await sleep(1600);
-    await els.screen.animate([{opacity: 1}, {opacity: 0}], {duration: 300}).finished;
-    els.screen.hidden = true;
-    done();
+  // Scena finale a riposo: i dinosauri salutano accanto alla cassetta con la busta dentro.
+  function drawEndScene(ctx, view, t){
+    drawMailbox(ctx, view, 0);
+    drawDinos(ctx, view, t, {arm: 'wave'});
   }
 
-  // Dopo l'invio la stella dell'albero si accende (se c'è: la scena nuova non ce l'ha).
-  function starFlash(){
-    if(reduced) return;
-    const star = document.querySelector('.star');
-    if(!star) return;
-    star.classList.add('flash');
-    setTimeout(() => star.classList.remove('flash'), 1300);
-  }
+  const END_DIM = .2;
+  const noop = () => {};
 
-  function popIn(el){
-    if(reduced || !el.animate) return;
-    el.animate(
-      [{transform: 'rotate(-6deg) scale(2.2)', opacity: 0}, {transform: 'rotate(-6deg) scale(1)', opacity: 1}],
-      {duration: 320, easing: 'cubic-bezier(.5,0,.6,1.4)'});
+  function beginFinale(opts){
+    const o = opts || {};
+    const captions = o.captions || ['', '', ''];
+    const el = $('finale'), cap = $('finaleCaption'), skip = $('finaleSkip');
+    const ctx = stage.ctx, canvas = stage.canvas, R = PixelRoom;
+    const endFrame = now => {
+      const view = stage.view();
+      R.draw(ctx, reduced ? 0 : now - stage.t0, view, {dim: END_DIM});
+      drawEndScene(ctx, view, reduced ? 0 : now - stage.t0);
+    };
+
+    // Senza scena (o con "riduci movimento"): niente sequenza.
+    if(!ctx || reduced || !el || typeof FinaleFlow === 'undefined'){
+      return {
+        succeed(outcome, onDone){
+          if(ctx){ canvas.classList.remove('blur'); stage.override = endFrame; stage.redraw(); }
+          onDone();
+        },
+        fail(){ return Promise.resolve(); }
+      };
+    }
+
+    const flow = FinaleFlow.create(FIN);
+    flow.start(performance.now());
+    let doneCb = null, closedCb = null, lastCap = null, finished = false;
+    canvas.classList.remove('blur');
+    el.hidden = false;
+    sheetOut();
+
+    function setCaption(text){
+      if(text === lastCap) return;
+      lastCap = text;
+      cap.textContent = text;
+    }
+    function leave(){
+      finished = true;
+      el.hidden = true;
+      skip.onclick = null;
+    }
+
+    function frame(now){
+      if(finished) return;
+      const view = stage.view(), t = now - stage.t0;
+      const ph = flow.phase(now), p = flow.progress(now);
+      if(ph === 'done'){
+        // la scena resta com'è, a riposo; il foglio con l'esito risale
+        leave();
+        stage.override = endFrame;
+        endFrame(now);
+        sheetIn();
+        if(doneCb) doneCb();
+        return;
+      }
+      if(ph === 'closed'){
+        leave();
+        stage.override = null;
+        canvas.classList.add('blur');
+        stage.redraw();
+        sheetIn();
+        if(closedCb) closedCb();
+        return;
+      }
+      R.draw(ctx, t, view, {dim: ph === 'reopening' ? DIM * p : 0});
+      drawFinaleScene(ctx, view, t, ph, p);
+      if(ph === 'reopening') setCaption('');
+      else if(ph === 'posting') setCaption(captions[2]);
+      else setCaption(ph === 'sealing' && p < .6 ? captions[0] : captions[1]);
+    }
+
+    stage.override = frame;
+    skip.onclick = () => flow.skip(performance.now());
+    skip.hidden = false;
+    setCaption(captions[0]);
+    stage.redraw();
+
+    return {
+      succeed(outcome, onDone){
+        doneCb = onDone || noop;
+        flow.resolve(outcome === 'caveat' ? 'caveat' : 'ok', performance.now());
+      },
+      fail(){
+        return new Promise(resolve => {
+          closedCb = resolve;
+          skip.hidden = true;
+          flow.resolve('fail', performance.now());
+        });
+      }
+    };
   }
 
   // ---- Pista dell'avanzamento: il mini T-rex cammina da una tappa all'altra --------------------
@@ -357,5 +535,5 @@ const Scene = (() => {
   }
 
   document.documentElement.classList.add('js');   // per ultima: se il modulo non si valuta, il modulo semplice resta visibile
-  return {startIntro, stepSwap, reveal, finale, popIn, starFlash, progress, react, reduced};
+  return {startIntro, stepSwap, reveal, beginFinale, progress, react, reduced};
 })();

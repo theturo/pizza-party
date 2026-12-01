@@ -4,7 +4,7 @@
   'use strict';
 
   const FIRE = {x: 45, y: 113};
-  const SPOTS = {trex: {x: -3, y: 97}, bronto: {x: 55, y: 98}, mailbox: {x: 70, y: 96}};
+  const SPOTS = {trex: {x: -3, y: 97}, bronto: {x: 55, y: 98}, mailbox: {x: 38, y: 96}};
   const WALL_H = 114; // altezza della parete nella composizione (poi inizia il pavimento)
 
   function draw(ctx, t, view, opts) {
