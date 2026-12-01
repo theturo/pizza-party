@@ -1,7 +1,5 @@
 // Scena in pixel art (intro, transizione, sfondo del modulo) e animazioni del modulo.
 // Nessuna dipendenza esterna. Con "riduci movimento" attivo nel sistema, tutto resta fermo.
-document.documentElement.classList.add('js');
-
 const Scene = (() => {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -128,18 +126,16 @@ const Scene = (() => {
     btn.addEventListener('click', enter);
   }
 
-  // Passaggio da un passo del modulo al successivo: il foglio gira come una pagina.
+  // Passaggio da un passo del modulo al successivo: il foglio scivola di lato (~300 ms in tutto).
   async function stepSwap(oldEl, newEl, direction, commit){
     if(reduced || !oldEl.animate){ commit(); return; }
-    const origin = direction > 0 ? '0 50%' : '100% 50%';
-    oldEl.style.transformOrigin = newEl.style.transformOrigin = origin;
     await oldEl.animate(
-      [{opacity: 1, transform: 'rotateY(0deg)'}, {opacity: 0, transform: `rotateY(${-direction * 70}deg)`}],
-      {duration: 230, easing: 'ease-in'}).finished;
+      [{opacity: 1, transform: 'translateX(0)'}, {opacity: 0, transform: `translateX(${-direction * 36}px)`}],
+      {duration: 140, easing: 'ease-in'}).finished;
     commit();
     newEl.animate(
-      [{opacity: 0, transform: `rotateY(${direction * 70}deg)`}, {opacity: 1, transform: 'rotateY(0deg)'}],
-      {duration: 380, easing: 'cubic-bezier(.2,.7,.2,1)'});
+      [{opacity: 0, transform: `translateX(${direction * 36}px)`}, {opacity: 1, transform: 'translateX(0)'}],
+      {duration: 160, easing: 'cubic-bezier(.2,.7,.2,1)'});
   }
 
   function reveal(el, open){
@@ -219,5 +215,141 @@ const Scene = (() => {
       {duration: 320, easing: 'cubic-bezier(.5,0,.6,1.4)'});
   }
 
-  return {startIntro, stepSwap, reveal, finale, popIn, starFlash, reduced};
+  // ---- Pista dell'avanzamento: il mini T-rex cammina da una tappa all'altra --------------------
+  // 23 righe (non 20): 3 in più in cima, perché il saltello (-3) e il rimbalzo non taglino il pompon del cappello
+  const TRACK_ROWS = 23, GIFT_COLS = 11, DINO_COLS = 16, DINO_Y = 3;
+  const WALK_PX_S = 40, WALK_FRAME_MS = 120, HOP_MS = 300, HOP_PEAK = 3, REACT_MS = 1000;
+  const tr = {cvs: null, ctx: null, s: 2, cols: 0, index: 0, total: 1, x: 0, tx: 0, flip: false,
+              walking: false, hopAt: -1, reactPose: null, reactAt: 0, pending: null,
+              raf: 0, last: 0, walkT: 0};
+
+  function trackLayout(){
+    const cvs = tr.cvs;
+    if(!cvs) return false;
+    const host = cvs.parentElement, cs = getComputedStyle(host);
+    const inner = host.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if(!(inner > 0)) return false;
+    tr.s = window.innerWidth < 600 ? 2 : 3;
+    const cols = Math.max(DINO_COLS + GIFT_COLS + 8, Math.floor(inner / tr.s));
+    if(cols === tr.cols && cvs.height === TRACK_ROWS) return true;
+    tr.cols = cols;
+    cvs.width = cols;
+    cvs.height = TRACK_ROWS;
+    cvs.style.width = cols * tr.s + 'px';
+    cvs.style.height = TRACK_ROWS * tr.s + 'px';
+    return true;
+  }
+  const trackStops = () => PixelEngine.progressStops(tr.total, tr.cols - GIFT_COLS, DINO_COLS);
+
+  function trackDraw(now){
+    const ctx = tr.ctx, P = PixelSprites, E = PixelEngine;
+    ctx.clearRect(0, 0, tr.cols, TRACK_ROWS);
+    // sentiero tratteggiato (2 acceso, 2 spento) fino al regalo
+    ctx.fillStyle = P.PAL.b;
+    for(let x = 2; x < tr.cols - GIFT_COLS; x += 4) ctx.fillRect(x, 19, 2, 1);
+    // tappe: quelle già raggiunte sono oro, le altre color sentiero
+    const stops = trackStops();
+    stops.forEach((sx, i) => {
+      ctx.fillStyle = i <= tr.index ? P.PAL.Y : P.PAL.b;
+      ctx.fillRect(sx + 7, 20, 2, 2);
+    });
+    E.drawSprite(ctx, P.GIFT, tr.cols - GIFT_COLS + 1, 10);
+    // posa e scarto verticale
+    let pose = P.MINI_TREX_WALK1, dy = 0;
+    if(tr.walking){
+      pose = Math.floor(tr.walkT / WALK_FRAME_MS) % 2 ? P.MINI_TREX_WALK2 : P.MINI_TREX_WALK1;
+    }else if(tr.hopAt >= 0){
+      pose = P.MINI_TREX_HOP;
+      dy = -Math.round(HOP_PEAK * Math.sin(Math.PI * Math.min(1, (now - tr.hopAt) / HOP_MS)));
+    }else if(tr.reactPose){
+      pose = tr.reactPose === 'si' ? P.MINI_TREX_CHEER : P.MINI_TREX_SAD;
+      if(tr.reactPose === 'si' && !reduced) dy = -(Math.floor((now - tr.reactAt) / 150) % 2) * 2;
+    }
+    E.drawSprite(ctx, pose, Math.round(tr.x), DINO_Y + dy, {flip: tr.flip});
+  }
+
+  function trackBusy(now){
+    return tr.walking || tr.hopAt >= 0 || (tr.reactPose && now - tr.reactAt < REACT_MS);
+  }
+
+  function trackTick(now){
+    tr.raf = 0;
+    if(document.hidden) return;
+    const dt = Math.min(50, now - tr.last);
+    tr.last = now;
+    if(tr.walking){
+      tr.walkT += dt;
+      const step = WALK_PX_S * dt / 1000;
+      if(Math.abs(tr.tx - tr.x) <= step){
+        tr.x = tr.tx; tr.walking = false; tr.hopAt = now;
+      }else tr.x += tr.tx > tr.x ? step : -step;
+    }else if(tr.hopAt >= 0 && now - tr.hopAt >= HOP_MS){
+      tr.hopAt = -1;
+    }
+    if(!tr.walking && tr.hopAt < 0){
+      if(tr.pending){ const a = tr.pending; tr.pending = null; startReaction(a, now); }
+      if(tr.reactPose && now - tr.reactAt >= REACT_MS) tr.reactPose = null;
+    }
+    trackDraw(now);
+    if(trackBusy(now) || tr.pending) trackRun();
+  }
+  function trackRun(){
+    if(tr.raf || document.hidden || reduced) return;
+    tr.last = performance.now();
+    tr.raf = requestAnimationFrame(trackTick);
+  }
+
+  function startReaction(answer, now){
+    if(answer !== 'si' && answer !== 'no') return;
+    tr.reactPose = answer;
+    tr.reactAt = now;
+    if(reduced){
+      trackDraw(now);
+      setTimeout(() => { tr.reactPose = null; trackDraw(performance.now()); }, REACT_MS);
+    }else trackRun();
+  }
+
+  function progress(index, total, direction){
+    if(!tr.cvs){
+      tr.cvs = $('progressCanvas');
+      if(!tr.cvs) return;
+      tr.ctx = tr.cvs.getContext('2d');
+      window.addEventListener('resize', () => {
+        if(!trackLayout()) return;
+        tr.x = tr.tx = trackStops()[tr.index];
+        trackDraw(performance.now());
+      });
+      document.addEventListener('visibilitychange', () => {
+        if(document.hidden) return;
+        trackDraw(performance.now());
+        if(trackBusy(performance.now()) || tr.pending) trackRun();
+      });
+      tr.first = true;
+    }
+    if(!trackLayout()) return;
+    tr.index = index;
+    tr.total = total;
+    const target = trackStops()[index];
+    const first = tr.first;
+    tr.first = false;
+    tr.tx = target;
+    if(first || reduced || direction === 0 || target === Math.round(tr.x)){
+      tr.x = target; tr.walking = false; tr.hopAt = -1;
+      trackDraw(performance.now());
+      return;
+    }
+    tr.flip = target < tr.x;
+    tr.walking = true; tr.walkT = 0; tr.hopAt = -1;
+    trackRun();
+  }
+
+  function react(answer){
+    if(!tr.cvs || (answer !== 'si' && answer !== 'no')) return;
+    const now = performance.now();
+    if(tr.walking || tr.hopAt >= 0){ tr.pending = answer; return; }
+    startReaction(answer, now);
+  }
+
+  document.documentElement.classList.add('js');   // per ultima: se il modulo non si valuta, il modulo semplice resta visibile
+  return {startIntro, stepSwap, reveal, finale, popIn, starFlash, progress, react, reduced};
 })();

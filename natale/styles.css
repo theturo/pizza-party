@@ -81,7 +81,7 @@ body{
 /* ===== PAGINA DEL MODULO ===== */
 .page{position:relative;z-index:2;min-height:100vh;}
 .js .page.hold{visibility:hidden;}
-.desk{max-width:580px;margin:0 auto;padding:20px 14px 56px;}
+.desk{max-width:492px;margin:0 auto;padding:20px 16px 56px;}   /* colonna centrale: 460px di foglio + 16px di margine per lato */
 .preview-note{
   margin:0 auto 12px;padding:8px 14px;
   font-size:13px;text-align:center;
@@ -91,30 +91,25 @@ body{
 /* il foglio di carta */
 .card{
   position:relative;
-  padding:46px 20px 24px;
+  padding:44px 20px 24px;
   color:var(--ink);
   background:var(--paper);
   border:3px solid var(--red-dark);
   box-shadow:0 5px 0 var(--red-dark), inset 0 0 0 3px var(--paper-edge);
 }
-/* spago con fiocco (verrà rifinito nel compito del foglio) */
+/* spago con fiocco */
 .twine{
   position:absolute;left:0;right:0;top:20px;height:5px;
   background:repeating-linear-gradient(115deg, #f0dfc0 0 4px, #c9ad82 4px 7px);
 }
 .bow{position:absolute;left:50%;top:-13px;width:54px;height:31px;transform:translateX(-50%);}
 
-/* avanzamento a candele (provvisorio fino al compito del foglio) */
-.progress{display:flex;justify-content:center;align-items:flex-end;gap:16px;height:44px;}
-.candle{position:relative;width:10px;height:22px;background:#fff4e0;border:2px solid var(--red-dark);opacity:.55;transition:opacity .3s;}
-.candle::after{
-  content:"";position:absolute;left:50%;top:-14px;width:6px;height:9px;margin-left:-3px;
-  background:#ffc844;border:2px solid var(--red-dark);
-  transform:scale(0);transform-origin:50% 100%;transition:transform .2s steps(3);
+/* avanzamento: la pista del mini T-rex (canvas a pixel interi, dimensioni impostate da scene.js) */
+.progress-track{
+  display:block;margin:2px auto 0;max-width:100%;
+  image-rendering:pixelated;image-rendering:crisp-edges;
 }
-.candle.lit{opacity:1;}
-.candle.lit::after{transform:scale(1);}
-.progress-label{margin:8px 0 18px;text-align:center;font-family:var(--pixel);font-weight:600;font-size:15px;color:var(--ink-soft);}
+.progress-label{margin:6px 0 18px;text-align:center;font-family:var(--pixel);font-weight:600;font-size:15px;color:var(--ink-soft);}
 
 /* passi */
 .step{display:none;}
@@ -141,8 +136,8 @@ input[type="text"],input[type="email"]{
   background:var(--paper-2);
   border:2px solid var(--ink-soft);border-radius:0;
 }
-input::placeholder{color:#a8876c;}
-input[type="text"]:focus,input[type="email"]:focus{outline:3px solid rgba(158,31,43,.35);outline-offset:1px;border-color:var(--red);}
+input::placeholder{color:#7d5d46;}
+input[type="text"]:focus,input[type="email"]:focus{outline:3px solid var(--red);outline-offset:2px;border-color:var(--red);}
 input[aria-invalid="true"]{border-color:var(--red);}
 
 .opt-list{display:grid;gap:8px;margin-top:6px;}
@@ -155,7 +150,7 @@ input[aria-invalid="true"]{border-color:var(--red);}
 }
 .opt:hover{background:var(--paper-2);}
 .opt:has(input:checked){background:var(--paper-2);border-color:var(--red);}
-.opt:has(input:focus-visible){outline:3px solid rgba(158,31,43,.35);}
+.opt:has(input:focus-visible){outline:3px solid var(--red);outline-offset:2px;}
 .opt input{
   appearance:none;-webkit-appearance:none;flex-shrink:0;
   width:22px;height:22px;margin:0;
@@ -166,7 +161,6 @@ input[aria-invalid="true"]{border-color:var(--red);}
 .opt input:checked::before{transform:scale(1);}
 .opt input:checked{border-color:var(--red);}
 .step > .opt,.opt-solo{margin-top:14px;}
-.steps{perspective:1200px;}
 
 /* blocchi a comparsa (Scene.reveal) */
 .conditional{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease;}
@@ -205,7 +199,8 @@ input[aria-invalid="true"]{border-color:var(--red);}
 }
 .btn:active:not(:disabled){transform:translateY(2px);}
 .btn:disabled{opacity:.45;cursor:default;}
-.btn:focus-visible,.pay-btn:focus-visible{outline:3px solid rgba(158,31,43,.5);outline-offset:2px;}
+.btn:focus-visible,.pay-btn:focus-visible,.privacy summary:focus-visible{outline:3px solid var(--red);outline-offset:2px;}
+.privacy summary:focus-visible{outline-color:#ffe08a;}
 .btn-primary{color:#fff6e4;background:var(--red-hot);box-shadow:0 3px 0 var(--red-dark);}
 .btn-primary:hover:not(:disabled){background:#d63c38;}
 .btn-ghost{color:var(--ink);background:transparent;border-color:var(--ink-soft);}

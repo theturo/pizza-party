@@ -5,12 +5,17 @@ function showFormFallback(){
   if(intro) intro.hidden = true;
 }
 // Senza scene.js (o con uno vecchio in cache) si usa un sostituto minimo.
-const SceneApi = (typeof Scene !== 'undefined' && Scene.startIntro) ? Scene : {
+// (il controllo è in try/catch: se scene.js non si è valutato, `Scene` resta in zona morta e typeof lancerebbe)
+function loadedScene(){
+  try{ return (typeof Scene !== 'undefined' && Scene.startIntro && Scene.progress) ? Scene : null; }
+  catch(e){ return null; }
+}
+const SceneApi = loadedScene() || {
   reduced: true,
   reveal(el, open){ el.classList.toggle('open', open); el.inert = !open; },
   stepSwap(oldEl, newEl, direction, commit){ commit(); },
   finale(els, captions, done){ done(); },
-  popIn(){}, starFlash(){}, startIntro: showFormFallback
+  popIn(){}, starFlash(){}, progress(){}, react(){}, startIntro: showFormFallback
 };
 
 // ====== CONFIGURAZIONE ======
@@ -154,7 +159,8 @@ form.addEventListener('change', saveProgress);
 
 // ---- Passi -----------------------------------------------------------------
 const steps = Array.from(document.querySelectorAll('.step'));
-const progress = $('progress');
+const progress = $('progressCanvas');
+let lastDirection = 0;   // verso dell'ultimo cambio di passo: 0 al primo disegno
 const progressLabel = $('progressLabel');
 const stepNav = $('stepNav');
 const btnBack = $('btnBack');
@@ -170,13 +176,11 @@ function findStep(fromIndex, direction){
   return i;
 }
 
-// Una candela per passo: si accendono man mano che si avanza.
+// Il mini T-rex cammina fino alla tappa del passo corrente.
 function renderProgress(){
   const vis = visibleSteps();
   const cur = vis.indexOf(steps[currentIndex]);
-  while(progress.children.length < vis.length) progress.appendChild(Object.assign(document.createElement('span'), {className: 'candle'}));
-  while(progress.children.length > vis.length) progress.lastChild.remove();
-  Array.from(progress.children).forEach((c, i) => c.classList.toggle('lit', i <= cur));
+  SceneApi.progress(cur, vis.length, lastDirection);
   const heading = steps[currentIndex].querySelector('h2').textContent.trim();
   progressLabel.textContent = vis.length > 1 ? 'Passo ' + (cur + 1) + ' di ' + vis.length + ' — ' + heading : heading;
 
@@ -219,6 +223,7 @@ let stepBusy = false;
 async function goTo(newIndex, direction){
   if(stepBusy || newIndex === currentIndex) return;
   stepBusy = true;
+  lastDirection = direction;
   const oldStep = steps[currentIndex], newStep = steps[newIndex];
   try{
     await SceneApi.stepSwap(oldStep, newStep, direction, () => {
@@ -265,6 +270,7 @@ btnBack.addEventListener('click', () => {
 });
 form.addEventListener('change', e => {
   if(RADIO_FIELDS.indexOf(e.target.name) !== -1) refreshFlow();
+  if(e.target.name === 'conferma') SceneApi.react(e.target.value);
   if(e.target.id === 'accetto') $('err-accetto').classList.remove('show');
 });
 

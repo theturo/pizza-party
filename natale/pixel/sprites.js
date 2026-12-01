@@ -86,7 +86,105 @@ var BRONTO=[
 var TREX_ARM_WAVE1=["...oo.","..oGGo","..oGGo",".oRRo.","oRRo..","oRo..."];
 var TREX_ARM_WAVE2=["....oo","...oGGo","..oRGo.",".oRRo..","oRRo...","oRo...."];
 var TREX_ARM_POINT=["o......","oRo....","oRRo...",".oRRoo.","..oGGGo","...ooGo","....oGo",".....o."];
-  const api = { PAL: PAL, TREX: TREX, TREX_ARM_WAVE1: TREX_ARM_WAVE1, TREX_ARM_WAVE2: TREX_ARM_WAVE2, TREX_ARM_POINT: TREX_ARM_POINT, BRONTO: BRONTO };
+// Mini T-rex (16x16, rivolto a destra) e regalo (9x9): stesso personaggio del T-rex grande.
+var MINI_TREX_WALK1=[
+"...oWWo.........",
+"..ooRRRooo......",
+".orRRPRRRRoo....",
+".oWWWWWWWWWWo...",
+"..oLGGGGGGGGGoo.",
+"..oGGGGGkkGGGGGo",
+"..oGGGGkGGkGGGGo",
+"..oGGGGGGGccGGGo",
+"..ogGGGGommWmmo.",
+"...ogGGGGoooooo.",
+"...oPRRRRRRro...",
+".oLoWWWWWWWwo...",
+"oLGoPRRRRRRroGo.",
+"ogGGoRRRRRRRo...",
+"..ooGGoRRoGGGo..",
+"..ooGGGooooGGGo."];
+var MINI_TREX_WALK2=[
+"...oWWo.........",
+"..ooRRRooo......",
+".orRRPRRRRoo....",
+".oWWWWWWWWWWo...",
+"..oLGGGGGGGGGoo.",
+"..oGGGGGkkGGGGGo",
+"..oGGGGkGGkGGGGo",
+"..oGGGGGGGccGGGo",
+"..ogGGGGommWmmo.",
+"...ogGGGGoooooo.",
+"...oPRRRRRRro...",
+".oLoWWWWWWWwo...",
+"oLGoPRRRRRRroGo.",
+"ogGGoRRRRRRRo...",
+"...ooGGoGGGoo...",
+"....oGGooGGGo..."];
+var MINI_TREX_HOP=[
+"...oWWo.........",
+"..ooRRRooo......",
+".orRRPRRRRoo....",
+".oWWWWWWWWWWo...",
+"..oLGGGGGGGGGoo.",
+"..oGGGGGkkGGGGGo",
+"..oGGGGkGGkGGGGo",
+"..oGGGGGGGccGGGo",
+"..ogGGGGommWmmo.",
+"...ogGGGGoooooo.",
+"...oPRRRRRRro...",
+".oLoWWWWWWWwo...",
+"oLGoPRRRRRRroGo.",
+"ogGGoRRRRRRRo...",
+"..oGGGooooGGGo..",
+"...ooo....ooo..."];
+var MINI_TREX_CHEER=[
+"...oWWo.........",
+"..ooRRRooo......",
+".orRRPRRRRoo....",
+".oWWWWWWWWWWo...",
+"..oLGGGGGGGGGoo.",
+"..oGGGGGkkGGGGGo",
+"..oGGGGkGGkGGGGo",
+"..oGGGGGGGccGGGo",
+"..ogGGGoWmWmWmo.",
+"...ogGGGommtmmo.",
+"...oPRRRRRRroGo.",
+".oLoWWWWWWWwoGo.",
+"oLGoPRRRRRRrooo.",
+"ogGGoRRRRRRRo...",
+"...ooGGoGGGoo...",
+"....oGGooGGGo..."];
+var MINI_TREX_SAD=[
+"................",
+"...oWWo.........",
+"..ooRRRooo......",
+".orRRPRRRRoo....",
+".oWWWWWWWWWWo...",
+"..oLGGGGGGGGGoo.",
+"..oGGGGGGGGGGGGo",
+"..oGGGGGkkkkGGGo",
+"..oGGGGGGGccGGGo",
+"..ogGGGGGoooooGo",
+"...ogGGGGGGGGGo.",
+".oLoWWWWWWWwo...",
+"oLGoPRRRRRRroGo.",
+"ogGGoRRRRRRRo...",
+"..ooGGoRRoGGGo..",
+"..ooGGGooooGGGo."];
+var GIFT=[
+"..oo.oo..",
+".oYYoYYo.",
+"..oYYYo..",
+"oooooYooo",
+"oPRRYRRro",
+"ooooYoooo",
+"oRRRYRRro",
+"orrrYrrro",
+"ooooooooo"];
+  const api = { PAL: PAL, TREX: TREX, TREX_ARM_WAVE1: TREX_ARM_WAVE1, TREX_ARM_WAVE2: TREX_ARM_WAVE2, TREX_ARM_POINT: TREX_ARM_POINT, BRONTO: BRONTO,
+    MINI_TREX_WALK1: MINI_TREX_WALK1, MINI_TREX_WALK2: MINI_TREX_WALK2, MINI_TREX_HOP: MINI_TREX_HOP,
+    MINI_TREX_CHEER: MINI_TREX_CHEER, MINI_TREX_SAD: MINI_TREX_SAD, GIFT: GIFT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PixelSprites = api;
 })(this);
