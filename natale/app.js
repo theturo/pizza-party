@@ -63,8 +63,6 @@ function updateConditionals(){
   Scene.reveal($('attending-wrap'), isAttending());
   Scene.reveal($('plus1-wrap'), isPlus1());
   Scene.reveal($('online-wrap'), checked('metodo_pagamento') === 'online');
-  Scene.reveal($('ss-plus1-wrap'), isPlus1());
-  Scene.reveal($('ss-plus1nome-wrap'), isPlus1() && $('ss_plus1').checked);
   $('quota-amount').textContent = formatEuro(quotaFor(isPlus1()));
 }
 
@@ -93,11 +91,11 @@ async function confirmSignup(email){
 // questa pagina: sessionStorage permette di ritrovare le risposte al ritorno.
 const PROGRESS_KEY = 'cenaNataleProgress';
 const TEXT_FIELDS = ['email', 'nome', 'plus1nome', 'dettaglio'];
-const RADIO_FIELDS = ['conferma', 'partecipazione', 'secret_santa', 'metodo_pagamento'];
+const RADIO_FIELDS = ['conferma', 'partecipazione', 'metodo_pagamento'];
 
 function saveProgress(){
   try{
-    const data = {v: 2, currentIndex, startedAt: formStartedAt, accetto: $('accetto').checked, ss_plus1: $('ss_plus1').checked};
+    const data = {v: 3, currentIndex, startedAt: formStartedAt, accetto: $('accetto').checked};
     TEXT_FIELDS.forEach(id => { data[id] = $(id).value; });
     RADIO_FIELDS.forEach(n => { data[n] = checked(n); });
     data.contributo = Array.from(form.querySelectorAll('input[name="contributo"]:checked')).map(c => c.value);
@@ -110,9 +108,9 @@ function clearProgress(){
 function restoreProgress(){
   let data;
   try{ data = JSON.parse(sessionStorage.getItem(PROGRESS_KEY) || 'null'); }catch(e){ data = null; }
-  if(!data) return;
+  // Dati salvati con una versione precedente del modulo: non li ripristiniamo.
+  if(!data || data.v !== 3) return;
   TEXT_FIELDS.forEach(id => { $(id).value = data[id] || ''; });
-  $('ss_plus1nome').value = $('plus1nome').value;
   RADIO_FIELDS.forEach(n => {
     const el = data[n] && form.querySelector('input[name="' + n + '"][value="' + CSS.escape(data[n]) + '"]');
     if(el) el.checked = true;
@@ -121,7 +119,6 @@ function restoreProgress(){
     c.checked = (data.contributo || []).indexOf(c.value) !== -1;
   });
   $('accetto').checked = !!data.accetto;
-  $('ss_plus1').checked = !!data.ss_plus1;
   if(typeof data.startedAt === 'number' && data.startedAt <= Date.now()) formStartedAt = data.startedAt;
 
   const target = Math.max(0, Math.min(data.currentIndex || 0, steps.length - 1));
@@ -136,14 +133,6 @@ function restoreProgress(){
     setTimeout(() => note.classList.remove('show'), 8000);
   }
 }
-// Il nome del +1 si può scrivere al primo passo o in quello del Secret Santa: è lo stesso dato.
-[['plus1nome', 'ss_plus1nome'], ['ss_plus1nome', 'plus1nome']].forEach(([from, to]) => {
-  $(from).addEventListener('input', () => {
-    $(to).value = $(from).value;
-    setInvalid($('ss_plus1nome'), false);
-    $('err-ss-nome').classList.remove('show');
-  });
-});
 form.addEventListener('input', saveProgress);
 form.addEventListener('change', saveProgress);
 
@@ -246,20 +235,7 @@ async function checkDuplicate(btn){
   return false;
 }
 
-// Il Secret Santa non ha una risposta predefinita: va scelta, perché decide l'estrazione.
-function validateSecretSanta(){
-  const ok = !!checked('secret_santa');
-  $('err-ss').classList.toggle('show', !ok);
-  // Se partecipa anche il +1, per l'estrazione serve il suo nome.
-  const nameMissing = isPlus1() && $('ss_plus1').checked && !$('plus1nome').value.trim();
-  $('err-ss-nome').classList.toggle('show', nameMissing);
-  setInvalid($('ss_plus1nome'), nameMissing);
-  if(ok && nameMissing) $('ss_plus1nome').focus();
-  return ok && !nameMissing;
-}
-
 btnNext.addEventListener('click', async () => {
-  if(steps[currentIndex].id === 'ss-step' && !validateSecretSanta()) return;
   if(currentIndex === 0){
     if(!validateFirstStep()) return;
     if(!(await checkDuplicate(btnNext))) return;
@@ -274,8 +250,6 @@ btnBack.addEventListener('click', () => {
 form.addEventListener('change', e => {
   if(RADIO_FIELDS.indexOf(e.target.name) !== -1) refreshFlow();
   if(e.target.id === 'accetto') $('err-accetto').classList.remove('show');
-  if(e.target.name === 'secret_santa') $('err-ss').classList.remove('show');
-  if(e.target.id === 'ss_plus1') refreshFlow();
 });
 
 // ---- Invio -------------------------------------------------------------------
@@ -291,8 +265,6 @@ function buildPayload(){
     plus1nome: attending && isPlus1() ? $('plus1nome').value.trim() : "",
     contributo: attending ? contributi.join(", ") : "",
     dettaglio: attending ? $('dettaglio').value.trim() : "",
-    secretSanta: !attending ? "" : (checked('secret_santa') === 'si' ? "Sì" : "No"),
-    secretSantaPlus1: !(attending && isPlus1()) ? "" : ($('ss_plus1').checked ? "Sì" : "No"),
     quota: attending ? formatEuro(quotaFor(isPlus1())) : "—",
     metodoPagamento: !attending ? "—"
       : (checked('metodo_pagamento') === "contanti" ? "Contanti alla serata" : "Online (PayPal/Satispay)"),
@@ -336,8 +308,7 @@ function showResult(payload, opts){
   } else {
     stamp.textContent = "CI SARÒ";
     $('successTitle').textContent = "Ci vediamo il " + CFG_TEXT.dayMonth + "!";
-    $('successText').textContent = "Il tuo posto a tavola è segnato."
-      + (payload.secretSanta === "Sì" ? " Sei anche nell'estrazione del Secret Santa." : "");
+    $('successText').textContent = "Il tuo posto a tavola è segnato.";
     if(payload.metodoPagamento.indexOf("Online") === 0 && quotaFor(isPlus1()) != null){
       sPay.textContent = "Puoi versare la quota di " + payload.quota + " con PayPal o Satispay quando ti fa comodo.";
       sPay.hidden = false;
@@ -416,10 +387,6 @@ form.addEventListener('submit', async e => {
     return;
   }
   const attending = isAttending();
-  if(attending && !validateSecretSanta()){
-    goTo(steps.findIndex(s => s.id === 'ss-step'), -1);
-    return;
-  }
   const missingAccept = attending && !$('accetto').checked;
   $('err-accetto').classList.toggle('show', missingAccept);
   if(missingAccept) return;

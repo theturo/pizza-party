@@ -267,36 +267,6 @@
             <input type="text" id="dettaglio" name="dettaglio" placeholder="Es. due bottiglie di rosso, un tiramisù...">
           </section>
 
-          <section class="step" id="ss-step">
-            <span class="slate">Lo scambio dei regali</span>
-            <h2 tabindex="-1">Secret Santa</h2>
-            <p class="note">Alla cena è abbinato un Secret Santa: chi partecipa viene inserito nell'estrazione dei nomi e fa un regalo alla persona che gli capita.</p>
-            <fieldset>
-              <legend>Vuoi partecipare?</legend>
-              <div class="opt-list">
-                <label class="opt"><input type="radio" name="secret_santa" value="si"><span>Sì, mettimi nell'estrazione</span></label>
-                <label class="opt"><input type="radio" name="secret_santa" value="no"><span>No, quest'anno passo</span></label>
-              </div>
-              <div class="error-msg" id="err-ss" role="alert">Scegli se partecipare o no: serve per l'estrazione.</div>
-            </fieldset>
-            <div class="conditional" id="ss-plus1-wrap" inert>
-              <div class="conditional-inner">
-                <label class="opt opt-solo">
-                  <input type="checkbox" id="ss_plus1" name="ss_plus1">
-                  <span>Partecipa anche il mio +1</span>
-                </label>
-                <div class="conditional" id="ss-plus1nome-wrap" inert>
-                  <div class="conditional-inner">
-                    <label class="lbl" for="ss_plus1nome">Nome e cognome del tuo +1</label>
-                    <span class="hint" id="hint-ss-nome">Serve per inserirlo nell'estrazione.</span>
-                    <input type="text" id="ss_plus1nome" placeholder="Nome dell'accompagnatore" aria-describedby="hint-ss-nome err-ss-nome">
-                    <div class="error-msg" id="err-ss-nome" role="alert">Serve il nome del tuo +1 per l'estrazione.</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
           <section class="step">
             <span class="slate">Per fare la spesa</span>
             <h2 tabindex="-1">La quota</h2>

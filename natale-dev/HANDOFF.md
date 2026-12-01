@@ -53,7 +53,8 @@ Tutto questo è in cima a `natale/app.js`, nell'oggetto `CONFIG`.
 
 ## Contenuto del modulo (deciso)
 
-Quattro passi. Chi risponde "No" compila solo il primo e invia da lì.
+Tre passi. Chi risponde "No" compila solo il primo e invia da lì.
+(Il Secret Santa non fa più parte del modulo: viene gestito a parte, con un Google Form.)
 
 1. **Chi viene a cena**
    - Nome e cognome (obbligatorio)
@@ -62,12 +63,7 @@ Quattro passi. Chi risponde "No" compila solo il primo e invia da lì.
    - Vieni in compagnia? Da solo/a / Con un +1 (se +1: nome dell'accompagnatore)
 2. **Cosa porti** — caselle multiple: Antipasto, Secondo, Contorno, Dolce, Bevande
    (nessuna è obbligatoria) + campo libero facoltativo per i dettagli.
-3. **Secret Santa** (collegato alla cena, serve ad Arturo per l'estrazione dei nomi)
-   - Vuoi partecipare? Sì / No — risposta **obbligatoria e senza valore predefinito**.
-   - Solo per chi viene con il +1: "Partecipa anche il mio +1". Se spuntato, il **nome del
-     +1 diventa obbligatorio** (è lo stesso campo del primo passo: compilarlo in uno dei due
-     punti lo compila anche nell'altro).
-4. **La quota** — importo (5€ o 10€), motivo della quota, scelta del metodo di pagamento,
+3. **La quota** — importo (5€ o 10€), motivo della quota, scelta del metodo di pagamento,
    pulsanti PayPal/Satispay se online, casella obbligatoria di conferma della quota.
 
 Dopo l'invio: schermata di esito diversa per chi viene e per chi non viene, con link
@@ -95,12 +91,11 @@ provvisorie. Arturo vuole rivederle una per una più avanti.
   - `POST` con il JSON della risposta nel corpo (inviato `no-cors` dalla pagina; l'esito
     viene verificato rifacendo `checkEmail`).
 - Lo script scrive nella scheda "Risposte", con le colonne: Ricevuta il, Email, Nome,
-  Conferma, Partecipazione, Nome +1, Contributo, Dettaglio, Secret Santa, Secret Santa +1,
-  Quota, Pagamento, Compilata il. Rifiuta email non valide e doppioni, neutralizza le
+  Conferma, Partecipazione, Nome +1, Contributo, Dettaglio, Quota, Pagamento, Compilata il. Rifiuta email non valide e doppioni, neutralizza le
   formule, ha un tetto di 300 righe.
 - Campi del payload inviato da `buildPayload()` in `natale/app.js`: `email`, `nome`,
-  `conferma`, `partecipazione`, `plus1nome`, `contributo`, `dettaglio`, `secretSanta`,
-  `secretSantaPlus1`, `quota`, `metodoPagamento`, `timestamp`. Se si cambiano, vanno
+  `conferma`, `partecipazione`, `plus1nome`, `contributo`, `dettaglio`, `quota`,
+  `metodoPagamento`, `timestamp`. Se si cambiano, vanno
   allineati `FIELDS` e `HEADERS` nello script.
 - **Da fare (Arturo)**: creare il foglio, incollare lo script, pubblicarlo come app web e
   passare l'URL `/exec`, da mettere in `CONFIG.SCRIPT_URL`.
@@ -110,7 +105,7 @@ provvisorie. Arturo vuole rivederle una per una più avanti.
 
 Da **tenere** (logica, indipendente dalla grafica):
 
-- `natale/app.js`: configurazione, passi e salti, validazioni, Secret Santa, salvataggio
+- `natale/app.js`: configurazione, passi e salti, validazioni, salvataggio
   locale, invio e verifica, link al calendario. Usa un oggetto `Scene` (definito in
   `natale/scene.js`) solo tramite queste funzioni: `Scene.stepSwap`, `Scene.reveal`,
   `Scene.finale`, `Scene.popIn`, `Scene.starFlash`, `Scene.reduced`. La nuova grafica
