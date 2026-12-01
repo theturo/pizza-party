@@ -13,173 +13,18 @@
 <meta property="og:type" content="website">
 <meta name="description" content="La cena di Natale tra amici: facci sapere se ci sei.">
 <meta name="theme-color" content="#1a100b">
-<link rel="preload" href="../fonts/fraunces-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="preload" href="fonts/pixelify-sans.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
-<div class="lights" id="lights" aria-hidden="true"></div>
-<div class="page">
+<canvas id="sceneCanvas" aria-hidden="true"></canvas>
 
-  <!-- ===== LA STANZA: titolo e camino ===== -->
-  <header class="room">
-    <div class="room-head">
-      <p class="eyebrow" data-cfg="weekdayDate">Sabato 19 dicembre 2026</p>
-      <h1 class="title">Cena di Natale <span class="year">2026</span></h1>
-      <p class="tag">tra amici, come ogni anno</p>
-    </div>
+<section class="intro" id="intro">
+  <div class="intro-head"><h1>Cena di Natale</h1><p data-cfg="weekdayDate">Sabato 19 dicembre 2026</p><p>dalle 20:00</p></div>
+  <button type="button" class="btn-pixel" id="introEnter">Iscriviti</button>
+</section>
 
-    <div class="scene-crop" aria-hidden="true">
-      <div class="scene-art" id="sceneArt">
-        <div class="fire-light"></div>
-        <!-- La scena è a strati: ognuno sta a una profondità diversa (vedi scene.js). -->
-        <div class="layers" id="layers">
-          <svg class="layer l-back" viewBox="0 0 560 560">
-          <defs>
-            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#0c1830"/><stop offset="1" stop-color="#2a4a72"/>
-            </linearGradient>
-            <radialGradient id="fireglow" cx=".5" cy="1" r=".95">
-              <stop offset="0" stop-color="#ffb347" stop-opacity=".95"/>
-              <stop offset=".45" stop-color="#c8501e" stop-opacity=".5"/>
-              <stop offset="1" stop-color="#1a0c08" stop-opacity="0"/>
-            </radialGradient>
-            <radialGradient id="halo">
-              <stop offset="0" stop-color="#ffd98c" stop-opacity=".55"/>
-              <stop offset="1" stop-color="#ffd98c" stop-opacity="0"/>
-            </radialGradient>
-            <pattern id="brick" width="40" height="20" patternUnits="userSpaceOnUse">
-              <rect width="40" height="20" fill="#7d3f2c"/>
-              <path d="M0 .5H40M0 10.5H40M20 0V10M.5 10V20" stroke="#52241a" stroke-width="1.5" fill="none"/>
-            </pattern>
-            <clipPath id="winclip"><rect x="138" y="38" width="124" height="124"/></clipPath>
-            <clipPath id="hearthclip"><path d="M120 542 V380 Q120 320 200 320 Q280 320 280 380 V542 Z"/></clipPath>
-          </defs>
-
-
-          <!-- finestra sulla notte innevata -->
-          <g class="window">
-            <rect x="126" y="26" width="148" height="148" rx="4" fill="#5a3a22"/>
-            <rect x="138" y="38" width="124" height="124" fill="url(#sky)"/>
-            <g clip-path="url(#winclip)">
-              <circle cx="234" cy="62" r="11" fill="#f6ecc9"/>
-              <circle cx="234" cy="62" r="22" fill="url(#halo)"/>
-              <g fill="#e9eefc">
-                <circle cx="152" cy="52" r="1"/><circle cx="176" cy="46" r=".8"/><circle cx="198" cy="60" r="1"/>
-                <circle cx="164" cy="74" r=".8"/><circle cx="214" cy="48" r=".8"/><circle cx="250" cy="88" r="1"/>
-              </g>
-              <path d="M138 138 Q170 116 205 132 T262 124 V162 H138Z" fill="#c9d6e6"/>
-              <path d="M152 140 l9 -32 l9 32z M171 144 l11 -42 l11 42z M226 138 l8 -28 l8 28z" fill="#12301f"/>
-              <path d="M138 150 Q180 138 220 150 T262 145 V162 H138Z" fill="#f1f5fa"/>
-              <g id="snow" fill="#fff"></g>
-            </g>
-            <rect x="197" y="38" width="6" height="124" fill="#5a3a22"/>
-            <rect x="138" y="97" width="124" height="6" fill="#5a3a22"/>
-            <rect x="118" y="172" width="164" height="10" rx="2" fill="#6b4529"/>
-          </g>
-          </svg>
-          <svg class="layer l-hearth" viewBox="0 0 560 560">
-          <!-- camino -->
-          <rect x="62" y="254" width="276" height="288" fill="url(#brick)"/>
-          <path d="M120 542 V380 Q120 320 200 320 Q280 320 280 380 V542 Z" fill="#120806"/>
-          <path class="hearth-glow" d="M120 542 V380 Q120 320 200 320 Q280 320 280 380 V542 Z" fill="url(#fireglow)"/>
-          <g clip-path="url(#hearthclip)">
-            <g class="flames">
-              <path class="fl fl-a" d="M200 527 C165 522 158 487 175 462 C178 477 186 478 185 464 C183 442 192 427 205 412 C204 434 222 442 224 464 C230 458 232 450 231 442 C246 464 244 507 222 524 Z" fill="#f2671f"/>
-              <path class="fl fl-b" d="M200 527 C178 520 174 497 184 480 C187 490 192 489 192 480 C192 464 198 454 206 444 C206 460 217 468 217 484 C221 480 223 475 222 470 C232 488 229 514 214 525 Z" fill="#ffa733"/>
-              <path class="fl fl-c" d="M201 527 C188 522 187 507 193 497 C195 503 198 502 198 497 C199 488 202 482 206 476 C206 486 212 492 211 502 C217 508 214 520 208 526 Z" fill="#ffe08a"/>
-            </g>
-            <g id="embers" fill="#ffc46b"></g>
-            <rect x="146" y="514" width="108" height="17" rx="8.5" fill="#4a2c18" transform="rotate(-6 200 522)"/>
-            <rect x="150" y="520" width="104" height="17" rx="8.5" fill="#5b3820" transform="rotate(6 200 528)"/>
-            <circle cx="252" cy="534" r="7" fill="#7a5132"/><circle cx="252" cy="534" r="3.5" fill="#5b3820"/>
-          </g>
-          <rect x="30" y="542" width="520" height="18" fill="#33201a"/>
-          </svg>
-          <svg class="layer l-mantel" viewBox="0 0 560 560">
-          <!-- mensola -->
-          <rect x="40" y="232" width="320" height="16" rx="3" fill="#6b4529"/>
-          <rect x="52" y="248" width="296" height="7" fill="#4e321d"/>
-
-          <!-- candele sulla mensola -->
-          <g class="mantel-candles">
-            <rect x="68" y="202" width="9" height="30" rx="1.5" fill="#f3e6cc"/>
-            <rect x="84" y="211" width="9" height="21" rx="1.5" fill="#ead9b8"/>
-            <rect x="100" y="206" width="9" height="26" rx="1.5" fill="#f3e6cc"/>
-            <circle cx="72.5" cy="194" r="14" fill="url(#halo)"/>
-            <circle cx="88.5" cy="203" r="14" fill="url(#halo)"/>
-            <circle cx="104.5" cy="198" r="14" fill="url(#halo)"/>
-            <path class="cf cf-1" d="M72.5 187 C76 192 75.5 197 72.5 199 C69.5 197 69 192 72.5 187Z" fill="#ffb347"/>
-            <path class="cf cf-2" d="M88.5 196 C92 201 91.5 206 88.5 208 C85.5 206 85 201 88.5 196Z" fill="#ffb347"/>
-            <path class="cf cf-3" d="M104.5 191 C108 196 107.5 201 104.5 203 C101.5 201 101 196 104.5 191Z" fill="#ffb347"/>
-          </g>
-
-          <!-- palla di neve -->
-          <rect x="297" y="222" width="26" height="10" rx="2" fill="#8a4a2e"/>
-          <circle cx="310" cy="207" r="17" fill="#bcd7f5" fill-opacity=".16" stroke="#e6eef8" stroke-opacity=".7"/>
-          <path d="M310 194 l8 22 h-16z" fill="#2f5d3a"/>
-          <path d="M296 218 Q310 212 324 218 Q318 224 310 224 Q302 224 296 218Z" fill="#f1f5fa"/>
-          <g fill="#fff"><circle cx="302" cy="202" r="1"/><circle cx="318" cy="199" r=".9"/><circle cx="313" cy="192" r=".8"/><circle cx="300" cy="211" r=".8"/><circle cx="320" cy="209" r="1"/></g>
-          <path d="M299 199 Q302 194 307 193" fill="none" stroke="#fff" stroke-opacity=".6" stroke-linecap="round"/>
-
-          <!-- ghirlanda con lucine -->
-          <path d="M44 250 Q120 285 200 262 Q280 285 356 250" fill="none" stroke="#1f4029" stroke-width="9" stroke-linecap="round"/>
-          <path d="M44 250 Q120 285 200 262 Q280 285 356 250" fill="none" stroke="#3b7048" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 5"/>
-          <g class="bulbs">
-            <circle class="bulb t1" cx="74.6" cy="266" r="3.6" fill="#f2c14e"/>
-            <circle class="bulb t2" cx="105.4" cy="273" r="3.6" fill="#e05a47"/>
-            <circle class="bulb t3" cx="136.6" cy="275.5" r="3.6" fill="#fff0c9"/>
-            <circle class="bulb t1" cx="168.2" cy="273" r="3.6" fill="#f2c14e"/>
-            <circle class="bulb t2" cx="200" cy="267" r="3.6" fill="#e05a47"/>
-            <circle class="bulb t3" cx="231.8" cy="273" r="3.6" fill="#fff0c9"/>
-            <circle class="bulb t1" cx="263.4" cy="275.5" r="3.6" fill="#f2c14e"/>
-            <circle class="bulb t2" cx="294.6" cy="273" r="3.6" fill="#e05a47"/>
-            <circle class="bulb t3" cx="325.4" cy="266" r="3.6" fill="#fff0c9"/>
-          </g>
-
-          <!-- calze appese -->
-          <g class="sock sock-l" transform="translate(92 262)">
-            <path d="M0 -6 V0" stroke="#d9c3a0" stroke-width="1.5"/>
-            <path d="M-8 8 V34 Q-8 46 -20 48 Q-28 50 -27 57 Q-26 63 -14 63 H0 Q8 63 8 52 V8 Z" fill="#a8322a"/>
-            <rect x="-10" y="0" width="20" height="9" rx="2" fill="#f3e6cc"/>
-          </g>
-          <g class="sock sock-r" transform="translate(308 262) scale(-1 1)">
-            <path d="M0 -6 V0" stroke="#d9c3a0" stroke-width="1.5"/>
-            <path d="M-8 8 V34 Q-8 46 -20 48 Q-28 50 -27 57 Q-26 63 -14 63 H0 Q8 63 8 52 V8 Z" fill="#2f5d3a"/>
-            <rect x="-10" y="0" width="20" height="9" rx="2" fill="#f3e6cc"/>
-          </g>
-          </svg>
-          <svg class="layer l-tree" viewBox="0 0 560 560">
-          <!-- albero di Natale e regali -->
-          <rect x="447" y="498" width="16" height="44" fill="#4a2c18"/>
-          <path d="M455 330 L537 505 Q455 522 373 505 Z" fill="#1c4429"/>
-          <path d="M455 250 L521 420 Q455 436 389 420 Z" fill="#225130"/>
-          <path d="M455 180 L506 330 Q455 344 404 330 Z" fill="#285d37"/>
-          <path d="M455 126 L491 240 Q455 252 419 240 Z" fill="#2e693e"/>
-          <g fill="none" stroke="#f2c14e" stroke-width="3" stroke-linecap="round" stroke-dasharray=".1 6.5" opacity=".9">
-            <path d="M431 214 Q455 232 483 221"/><path d="M417 300 Q455 325 498 304"/>
-            <path d="M402 386 Q455 416 513 391"/><path d="M387 470 Q455 506 527 477"/>
-          </g>
-          <g>
-            <circle cx="446" cy="196" r="5" fill="#c0392b"/><circle cx="470" cy="268" r="5.5" fill="#f2c14e"/>
-            <circle cx="432" cy="282" r="5" fill="#f3e6cc"/><circle cx="484" cy="352" r="6" fill="#c0392b"/>
-            <circle cx="426" cy="366" r="5.5" fill="#f2c14e"/><circle cx="455" cy="440" r="6" fill="#f3e6cc"/>
-            <circle cx="504" cy="452" r="6" fill="#f2c14e"/><circle cx="402" cy="456" r="6" fill="#c0392b"/>
-          </g>
-          <g id="treeLights"></g>
-          <circle class="star-glow" cx="455" cy="112" r="38" fill="url(#halo)"/>
-          <polygon class="star" points="455,96 458.8,106.7 470.2,107.1 461.2,114 464.4,124.9 455,118.5 445.6,124.9 448.8,114 439.8,107.1 451.2,106.7" fill="#f8d568"/>
-          <g>
-            <rect x="372" y="510" width="44" height="32" fill="#a8322a"/><rect x="369" y="503" width="50" height="9" rx="1" fill="#8c261f"/>
-            <rect x="391" y="503" width="6" height="39" fill="#f3e6cc"/>
-            <rect x="494" y="516" width="40" height="26" fill="#2f5d3a"/><rect x="491" y="510" width="46" height="8" rx="1" fill="#244a2e"/>
-            <rect x="511" y="510" width="6" height="32" fill="#f2c14e"/>
-          </g>
-          </svg>
-          <svg class="layer l-motes" viewBox="0 0 560 560"><g id="motes" fill="#ffd98c"></g></svg>
-        </div>
-      </div>
-    </div>
-  </header>
+<div class="page hold" id="page" inert>
 
   <!-- ===== IL TAVOLO: il biglietto da compilare ===== -->
   <main class="desk">
@@ -343,30 +188,10 @@
   <p class="seal-caption" id="sealCaption">Pieghiamo il biglietto...</p>
 </div>
 
-<!-- apertura: dalla notte innevata si entra in casa -->
-<div class="intro" id="intro" hidden>
-  <canvas id="introSnow" aria-hidden="true"></canvas>
-  <div class="intro-zoom" id="introZoom">
-    <p class="intro-text"><span>Sei invitato alla</span><strong>Cena di Natale 2026</strong></p>
-    <svg viewBox="0 0 300 220" aria-hidden="true">
-      <circle cx="244" cy="34" r="15" fill="#f6ecc9"/><circle cx="244" cy="34" r="34" fill="url(#halo)"/>
-      <path d="M-3000 176 H0 Q80 150 150 168 T300 160 H3300 V3000 H-3000Z" fill="#c9d6e6"/>
-      <path d="M38 172 l16 -58 l16 58z M22 180 l13 -44 l13 44z M236 168 l15 -54 l15 54z M262 174 l12 -40 l12 40z" fill="#0f2a1b"/>
-      <path d="M44 132 l10 -18 l10 18z M243 130 l8 -16 l8 16z" fill="#f1f5fa"/>
-      <rect x="188" y="62" width="16" height="34" fill="#241812"/><rect x="185" y="58" width="22" height="6" fill="#f1f5fa"/>
-      <rect x="94" y="110" width="112" height="76" fill="#1d130e"/>
-      <path d="M78 114 L150 54 L222 114 Z" fill="#f1f5fa"/><path d="M94 114 L150 68 L206 114 Z" fill="#2a1a13"/>
-      <circle cx="150" cy="148" r="46" fill="url(#halo)"/>
-      <rect id="introWindow" x="131" y="129" width="38" height="38" rx="2" fill="#ffc66b"/>
-      <path d="M150 129 V167 M131 148 H169" stroke="#5a3a22" stroke-width="3"/>
-      <rect x="128" y="126" width="44" height="44" rx="3" fill="none" stroke="#5a3a22" stroke-width="4"/>
-      <path d="M-3000 190 H0 Q90 172 170 186 T300 178 H3300 V3000 H-3000Z" fill="#f1f5fa"/>
-    </svg>
-  </div>
-  <button type="button" class="intro-skip" id="introSkip">Salta ›</button>
-</div>
-
-<script src="scene.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="pixel/sprites.js?v=4"></script>
+<script src="pixel/engine.js?v=4"></script>
+<script src="pixel/room.js?v=4"></script>
+<script src="scene.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

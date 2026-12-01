@@ -1,208 +1,128 @@
-// Animazioni della scena e del modulo. Nessuna dipendenza esterna.
-// Con "riduci movimento" attivo nel sistema, tutto resta fermo.
+// Scena in pixel art (intro, transizione, sfondo del modulo) e animazioni del modulo.
+// Nessuna dipendenza esterna. Con "riduci movimento" attivo nel sistema, tutto resta fermo.
 const Scene = (() => {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const NS = 'http://www.w3.org/2000/svg';
   const rnd = (a, b) => a + Math.random() * (b - a);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const $ = id => document.getElementById(id);
 
-  function svgEl(parent, tag, attrs){
-    const el = document.createElementNS(NS, tag);
-    for(const k in attrs) el.setAttribute(k, attrs[k]);
-    parent.appendChild(el);
-    return el;
-  }
+  const DIM = .45;          // velo scuro dietro il modulo
+  const FRAME_MS = 83;      // ~12 fotogrammi al secondo
+  const LEAVE_MS = 500;     // uscita dei dinosauri
+  const SHEET_DELAY = 250, SHEET_MS = 550;   // il foglio sale: 250 + 550 = 800 ms in tutto
+  const TREX_W = 40;
 
-  // Neve fuori dalla finestra (riquadro 138..262 × 38..162 nel disegno).
-  function windowSnow(){
-    const g = $('snow');
-    for(let i = 0; i < 34; i++){
-      const r = rnd(.7, 2);
-      const c = svgEl(g, 'circle', {
-        cx: rnd(140, 260).toFixed(1), cy: reduced ? rnd(40, 150).toFixed(1) : 34,
-        r: r.toFixed(1), opacity: rnd(.5, 1).toFixed(2)
-      });
-      if(reduced) continue;
-      const dur = rnd(5200, 11000) / (r / 1.3 + .4);   // i fiocchi grandi (vicini) cadono più in fretta
-      const drift = rnd(-14, 14);
-      c.animate([
-        {transform: 'translate(0,0)'},
-        {transform: `translate(${(drift * .6).toFixed(1)}px,66px)`},
-        {transform: `translate(${drift.toFixed(1)}px,132px)`}
-      ], {duration: dur, delay: -rnd(0, dur), iterations: Infinity});
-    }
-  }
-
-  // Scintille che salgono dal fuoco.
-  function embers(){
-    if(reduced) return;
-    const g = $('embers');
-    for(let i = 0; i < 12; i++){
-      const c = svgEl(g, 'circle', {cx: rnd(180, 222).toFixed(1), cy: 500, r: rnd(.8, 1.8).toFixed(1)});
-      const dur = rnd(1800, 3600), dx = rnd(-34, 34);
-      c.animate([
-        {transform: 'translate(0,0)', opacity: 0},
-        {transform: `translate(${(dx * .3).toFixed(1)}px,-40px)`, opacity: 1, offset: .2},
-        {transform: `translate(${dx.toFixed(1)}px,-${rnd(110, 170).toFixed(0)}px)`, opacity: 0}
-      ], {duration: dur, delay: -rnd(0, dur), iterations: Infinity, easing: 'ease-out'});
-    }
-  }
-
-  // Lucine dell'albero: sparse dentro la sagoma (cono con punta a 130 e base a 500).
-  function treeLights(){
-    const g = $('treeLights');
-    const colors = ['#ffe9a8', '#ff7a5c', '#ffd24e', '#9be3a8', '#ffe9a8'];
-    for(let i = 0; i < 26; i++){
-      const y = 165 + (i / 25) * 325 + rnd(-8, 8);
-      const half = (y - 130) * .2 * .85;
-      const x = 455 + rnd(-half, half);
-      const color = colors[i % colors.length];
-      const b = svgEl(g, 'g', {'class': 'tl'});
-      svgEl(b, 'circle', {cx: x.toFixed(1), cy: y.toFixed(1), r: 9, fill: color, opacity: .22});
-      svgEl(b, 'circle', {cx: x.toFixed(1), cy: y.toFixed(1), r: 2.6, fill: color});
-      b.style.animationDelay = (-rnd(0, 2.1)).toFixed(2) + 's';
-      b.style.animationDuration = rnd(1.5, 3.2).toFixed(2) + 's';
-    }
-  }
-
-  // Pulviscolo dorato in primo piano: è lo strato più vicino, quindi quello che si sposta di più.
-  function motes(){
-    if(reduced) return;
-    const g = $('motes');
-    for(let i = 0; i < 16; i++){
-      const r = rnd(1.2, 4.5);
-      const c = svgEl(g, 'circle', {cx: rnd(20, 540).toFixed(0), cy: rnd(60, 540).toFixed(0), r: r.toFixed(1)});
-      const dur = rnd(7000, 14000);
-      c.animate([
-        {transform: 'translate(0,0)', opacity: 0},
-        {transform: `translate(${rnd(-20, 20).toFixed(0)}px,-${rnd(20, 50).toFixed(0)}px)`, opacity: rnd(.12, .4)},
-        {transform: `translate(${rnd(-40, 40).toFixed(0)}px,-${rnd(60, 110).toFixed(0)}px)`, opacity: 0}
-      ], {duration: dur, delay: -rnd(0, dur), iterations: Infinity});
-    }
-  }
-
-  // Filo di lucine in cima alla pagina, ricostruito sulla larghezza della finestra.
-  function topLights(){
-    const host = $('lights');
-    const colors = ['#e05a47', '#f2c14e', '#4fa36a', '#fff0c9'];
-    function build(){
-      const w = host.clientWidth, h = 70;
-      const n = Math.max(2, Math.round(w / 190)), seg = w / n;
-      let d = 'M0 4', bulbs = '', k = 0;
-      for(let i = 0; i < n; i++){
-        const x0 = i * seg;
-        d += ` Q${(x0 + seg / 2).toFixed(1)} 44 ${(x0 + seg).toFixed(1)} 4`;
-        [.18, .5, .82].forEach(t => {
-          const x = (x0 + seg * t).toFixed(1), y = 4 + 80 * t * (1 - t), col = colors[k % 4];
-          bulbs += `<g class="lb t${k % 3 + 1}"><circle cx="${x}" cy="${y + 11}" r="15" fill="${col}" opacity=".2"/>`
-            + `<ellipse cx="${x}" cy="${y + 11}" rx="4.6" ry="6.6" fill="${col}"/></g>`
-            + `<rect x="${x - 2.5}" y="${y}" width="5" height="5.5" rx="1" fill="#3a2416"/>`;
-          k++;
-        });
-      }
-      host.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">`
-        + `<path d="${d}" fill="none" stroke="#3a2416" stroke-width="2"/>${bulbs}</svg>`;
-    }
-    build();
-    let t;
-    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(build, 150); });
-  }
-
-  // Effetto 3D: la scena si inclina seguendo il mouse; senza mouse (telefono) ondeggia da sola.
-  function parallax(){
-    if(reduced) return;
-    const layers = $('layers'), art = $('sceneArt');
-    let tx = 0, ty = 0, cx = 0, cy = 0, lastPointer = -1e9, visible = true, running = false;
-    window.addEventListener('pointermove', e => {
-      if(e.pointerType !== 'mouse') return;
-      tx = (e.clientX / window.innerWidth - .5) * 2;
-      ty = (e.clientY / window.innerHeight - .5) * 2;
-      lastPointer = performance.now();
-    }, {passive: true});
-    function frame(now){
-      if(!visible || document.hidden){ running = false; return; }
-      let gx = tx, gy = ty;
-      if(now - lastPointer > 4000){
-        gx = Math.sin(now / 2300) * .75;
-        gy = Math.cos(now / 3100) * .5;
-      }
-      cx += (gx - cx) * .06;
-      cy += (gy - cy) * .06;
-      layers.style.transform = `rotateY(${(cx * 9).toFixed(2)}deg) rotateX(${(-cy * 5).toFixed(2)}deg)`;
-      requestAnimationFrame(frame);
-    }
-    function start(){ if(!running){ running = true; requestAnimationFrame(frame); } }
-    new IntersectionObserver(en => { visible = en[0].isIntersecting; if(visible) start(); }).observe(art);
-    document.addEventListener('visibilitychange', start);
-    start();
-  }
-
-  // Neve su canvas a tre profondità (apertura). Restituisce la funzione per fermarla.
-  function snowCanvas(canvas){
+  // ---- Intro: stanza, T-rex e brontosauro su un canvas a risoluzione logica ----------------
+  function startIntro(opts){
+    const canvas = $('sceneCanvas'), intro = $('intro'), page = $('page'), btn = $('introEnter');
     const ctx = canvas.getContext('2d');
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let w, h, alive = true;
-    function size(){ w = canvas.width = canvas.clientWidth * dpr; h = canvas.height = canvas.clientHeight * dpr; }
-    size();
-    const flakes = Array.from({length: 150}, () => {
-      const z = Math.random();                       // 0 lontano, 1 vicino
-      return {x: Math.random(), y: Math.random(), z, ph: rnd(0, 6.28)};
-    });
-    let last = performance.now();
-    (function frame(now){
-      if(!alive) return;
-      const dt = Math.min(50, now - last) / 1000; last = now;
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = '#fff';
-      for(const f of flakes){
-        f.y += dt * (.05 + f.z * .22);
-        f.ph += dt * (.6 + f.z);
-        if(f.y > 1.03){ f.y = -.03; f.x = Math.random(); }
-        const r = (.7 + f.z * f.z * 3.4) * dpr;
-        ctx.globalAlpha = .35 + f.z * .6;
-        ctx.beginPath();
-        ctx.arc((f.x + Math.sin(f.ph) * .012 * (1 + f.z)) * w, f.y * h, r, 0, 6.283);
-        ctx.fill();
-      }
-      requestAnimationFrame(frame);
-    })(last);
-    return () => { alive = false; };
-  }
+    const P = PixelSprites, R = PixelRoom;
+    const resume = !!(opts && opts.resume);
+    let view = null;
+    let mode = resume ? 'dim' : 'intro';   // 'intro' | 'leave' | 'dim'
+    let dim = resume ? DIM : 0;
+    let tLeave = 0, entered = false, raf = 0, lastDraw = -1e9;
+    const t0 = performance.now();
 
-  // Apertura, una volta per visita: la casa nella neve, poi si entra dalla finestra accesa.
-  function intro(){
-    const KEY = 'cenaNataleIntro';
-    let seen = false;
-    try{ seen = !!sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, '1'); }catch(e){}
-    if(reduced || seen) return;
-    const el = $('intro'), zoom = $('introZoom');
-    el.hidden = false;
-    const stopSnow = snowCanvas($('introSnow'));
-    const page = document.querySelector('.page');
-    let finished = false;
-    function finish(fast){
-      if(finished) return;
-      finished = true;
-      const fade = el.animate([{opacity: 1}, {opacity: 0}], {duration: fast ? 250 : 550, fill: 'forwards'});
-      page.animate(
-        [{opacity: 0, transform: 'scale(1.12)'}, {opacity: 1, transform: 'none'}],
-        {duration: fast ? 300 : 900, easing: 'cubic-bezier(.2,.7,.2,1)'});
-      fade.finished.then(() => { stopSnow(); el.remove(); });
+    function layout(){
+      view = PixelEngine.fitScene(window.innerWidth, window.innerHeight);
+      canvas.width = view.cols;
+      canvas.height = view.rows;
+      const w = view.cols * view.scale, h = view.rows * view.scale;
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      const left = (window.innerWidth - w) / 2, top = (window.innerHeight - h) / 2;
+      intro.style.setProperty('--s', view.scale + 'px');
+      intro.style.setProperty('--comp-x', (left + view.ox * view.scale) + 'px');
+      intro.style.setProperty('--comp-y', (top + view.oy * view.scale) + 'px');
     }
-    zoom.animate(
-      [{opacity: 0, transform: 'translateY(14px)'}, {opacity: 1, transform: 'none'}],
-      {duration: 700, easing: 'ease-out'});
-    const timer = setTimeout(() => {
-      // Lo zoom punta al centro della finestra accesa, fino a riempire lo schermo di luce.
-      const zr = zoom.getBoundingClientRect(), wr = $('introWindow').getBoundingClientRect();
-      zoom.style.transformOrigin = (wr.left + wr.width / 2 - zr.left) + 'px ' + (wr.top + wr.height / 2 - zr.top) + 'px';
-      zoom.animate(
-        [{transform: 'scale(1)'}, {transform: 'scale(34)'}],
-        {duration: 1500, easing: 'cubic-bezier(.75,0,.9,.45)', fill: 'forwards'});
-      setTimeout(() => finish(false), 1150);
-    }, 2100);
-    el.addEventListener('click', () => { clearTimeout(timer); finish(true); });
+
+    function dinos(t, slideT){
+      const ox = view.ox, oy = view.oy;
+      const tx = ox + R.SPOTS.trex.x, ty = oy + R.SPOTS.trex.y;
+      const bx = ox + R.SPOTS.bronto.x, by = oy + R.SPOTS.bronto.y;
+      let dxT = 0, dxB = 0;
+      if(slideT > 0){
+        const k = Math.min(1, slideT / LEAVE_MS), e = k * k;
+        dxT = -Math.round(e * (tx + TREX_W + 2));
+        dxB = Math.round(e * (view.cols - bx + 2));
+      }
+      const bob = reduced ? 0 : Math.floor(t / 600) % 2;
+      const nod = reduced ? 0 : Math.floor(t / 350) % 2;
+      const wag = reduced ? 0 : Math.floor(t / 260) % 2;
+      const point = reduced || (t % 4600) >= 3000;
+      PixelEngine.drawSprite(ctx, P.BRONTO, bx + dxB, by, {dy: (c, r) => r < 13 ? nod : (c >= 31 && r >= 27 ? -wag : 0)});
+      PixelEngine.drawSprite(ctx, P.TREX, tx + dxT, ty, {dy: (c, r) => r < 31 ? -bob : 0});
+      if(point) PixelEngine.drawSprite(ctx, P.TREX_ARM_POINT, tx + dxT + 28, ty + 21 - bob);
+      else PixelEngine.drawSprite(ctx, Math.floor(t / 200) % 2 ? P.TREX_ARM_WAVE2 : P.TREX_ARM_WAVE1, tx + dxT + 28, ty + 17 - bob);
+    }
+
+    function render(now){
+      const t = reduced ? 0 : now - t0;
+      let slide = 0;
+      if(mode === 'leave'){
+        slide = now - tLeave;
+        dim = DIM * Math.min(1, slide / (SHEET_DELAY + SHEET_MS));
+      }
+      R.draw(ctx, t, view, {dim: dim});
+      if(mode !== 'dim') dinos(t, slide);
+    }
+
+    function tick(now){
+      raf = 0;
+      if(document.hidden || reduced) return;
+      if(now - lastDraw >= FRAME_MS){ lastDraw = now; render(now); }
+      raf = requestAnimationFrame(tick);
+    }
+    function run(){
+      if(reduced){ render(performance.now()); return; }
+      if(!raf && !document.hidden) raf = requestAnimationFrame(tick);
+    }
+
+    function finish(){
+      mode = 'dim'; dim = DIM;
+      intro.hidden = true;
+      page.classList.remove('hold');
+      page.inert = false;
+      render(performance.now());
+      if(opts && opts.onEnter) opts.onEnter();
+      const h = document.querySelector('.step.step-active h2');
+      if(h) h.focus({preventScroll: true});
+    }
+
+    function enter(){
+      if(entered) return;
+      entered = true;
+      btn.disabled = true;
+      canvas.classList.add('blur');
+      if(reduced){ finish(); return; }
+      mode = 'leave';
+      tLeave = performance.now();
+      page.classList.remove('hold');
+      const desk = page.querySelector('.desk');
+      if(desk && desk.animate){
+        desk.animate(
+          [{transform: 'translateY(60vh)', opacity: 0}, {transform: 'none', opacity: 1}],
+          {duration: SHEET_MS, delay: SHEET_DELAY, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards'});
+      }
+      intro.classList.add('leaving');
+      setTimeout(finish, SHEET_DELAY + SHEET_MS);
+    }
+
+    layout();
+    window.addEventListener('resize', () => { layout(); lastDraw = -1e9; render(performance.now()); });
+    document.addEventListener('visibilitychange', () => { if(!document.hidden) run(); });
+
+    if(resume){
+      canvas.classList.add('blur');
+      render(performance.now());
+      run();
+      finish();
+      return;
+    }
+    render(performance.now());
+    run();
+    btn.addEventListener('click', enter);
   }
 
   // Passaggio da un passo del modulo al successivo: il foglio gira come una pagina.
@@ -280,10 +200,11 @@ const Scene = (() => {
     done();
   }
 
-  // Dopo l'invio la stella dell'albero si accende.
+  // Dopo l'invio la stella dell'albero si accende (se c'è: la scena nuova non ce l'ha).
   function starFlash(){
     if(reduced) return;
     const star = document.querySelector('.star');
+    if(!star) return;
     star.classList.add('flash');
     setTimeout(() => star.classList.remove('flash'), 1300);
   }
@@ -295,12 +216,5 @@ const Scene = (() => {
       {duration: 320, easing: 'cubic-bezier(.5,0,.6,1.4)'});
   }
 
-  windowSnow();
-  embers();
-  treeLights();
-  motes();
-  topLights();
-  parallax();
-  intro();
-  return {stepSwap, reveal, finale, popIn, starFlash, reduced};
+  return {startIntro, stepSwap, reveal, finale, popIn, starFlash, reduced};
 })();

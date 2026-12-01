@@ -109,7 +109,7 @@ function restoreProgress(){
   let data;
   try{ data = JSON.parse(sessionStorage.getItem(PROGRESS_KEY) || 'null'); }catch(e){ data = null; }
   // Dati salvati con una versione precedente del modulo: non li ripristiniamo.
-  if(!data || data.v !== 3) return;
+  if(!data || data.v !== 3) return false;
   TEXT_FIELDS.forEach(id => { $(id).value = data[id] || ''; });
   RADIO_FIELDS.forEach(n => {
     const el = data[n] && form.querySelector('input[name="' + n + '"][value="' + CSS.escape(data[n]) + '"]');
@@ -132,6 +132,7 @@ function restoreProgress(){
     note.classList.add('show');
     setTimeout(() => note.classList.remove('show'), 8000);
   }
+  return true;
 }
 form.addEventListener('input', saveProgress);
 form.addEventListener('change', saveProgress);
@@ -416,5 +417,6 @@ document.querySelectorAll('.contact-email').forEach(a => {
 });
 
 // init
-restoreProgress();
+const restored = restoreProgress();
 refreshFlow();
+Scene.startIntro({resume: restored, onEnter: refreshFlow});
