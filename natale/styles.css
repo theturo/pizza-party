@@ -39,10 +39,12 @@ body{
 
 /* ===== INTRO: testo e pulsante sulla composizione 90x160 (variabili impostate da scene.js) ===== */
 .intro{
+  display:none;   /* senza JS (o senza scena) si vede solo il modulo */
   position:fixed;inset:0;z-index:10;
   --s:4px;--comp-x:0px;--comp-y:0px;
   transition:opacity .3s ease;
 }
+.js .intro{display:block;}
 .intro.leaving{opacity:0;pointer-events:none;}
 .intro-head{
   position:absolute;
@@ -78,7 +80,7 @@ body{
 
 /* ===== PAGINA DEL MODULO ===== */
 .page{position:relative;z-index:2;min-height:100vh;}
-.page.hold{visibility:hidden;}
+.js .page.hold{visibility:hidden;}
 .desk{max-width:580px;margin:0 auto;padding:20px 14px 56px;}
 .preview-note{
   margin:0 auto 12px;padding:8px 14px;

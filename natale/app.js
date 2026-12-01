@@ -1,3 +1,18 @@
+// ====== RETE DI SICUREZZA: il modulo deve restare raggiungibile anche se la scena non parte ======
+function showFormFallback(){
+  const page = document.getElementById('page'), intro = document.getElementById('intro');
+  if(page){ page.classList.remove('hold'); page.inert = false; }
+  if(intro) intro.hidden = true;
+}
+// Senza scene.js (o con uno vecchio in cache) si usa un sostituto minimo.
+const SceneApi = (typeof Scene !== 'undefined' && Scene.startIntro) ? Scene : {
+  reduced: true,
+  reveal(el, open){ el.classList.toggle('open', open); el.inert = !open; },
+  stepSwap(oldEl, newEl, direction, commit){ commit(); },
+  finale(els, captions, done){ done(); },
+  popIn(){}, starFlash(){}, startIntro: showFormFallback
+};
+
 // ====== CONFIGURAZIONE ======
 const CONFIG = {
   // URL del Web App di Google Apps Script (vedi ../natale-dev/SETUP.md).
@@ -60,9 +75,9 @@ function isAttending(){
 const isPlus1 = () => checked('partecipazione') === 'plus1';
 
 function updateConditionals(){
-  Scene.reveal($('attending-wrap'), isAttending());
-  Scene.reveal($('plus1-wrap'), isPlus1());
-  Scene.reveal($('online-wrap'), checked('metodo_pagamento') === 'online');
+  SceneApi.reveal($('attending-wrap'), isAttending());
+  SceneApi.reveal($('plus1-wrap'), isPlus1());
+  SceneApi.reveal($('online-wrap'), checked('metodo_pagamento') === 'online');
   $('quota-amount').textContent = formatEuro(quotaFor(isPlus1()));
 }
 
@@ -206,14 +221,14 @@ async function goTo(newIndex, direction){
   stepBusy = true;
   const oldStep = steps[currentIndex], newStep = steps[newIndex];
   try{
-    await Scene.stepSwap(oldStep, newStep, direction, () => {
+    await SceneApi.stepSwap(oldStep, newStep, direction, () => {
       oldStep.classList.remove('step-active');
       newStep.classList.add('step-active');
       currentIndex = newIndex;
       refreshFlow();
       saveProgress();
       // Su telefono il biglietto può essere più in alto dello schermo: lo riportiamo in vista.
-      if(card.getBoundingClientRect().top < 0) card.scrollIntoView({behavior: Scene.reduced ? 'auto' : 'smooth', block: 'start'});
+      if(card.getBoundingClientRect().top < 0) card.scrollIntoView({behavior: SceneApi.reduced ? 'auto' : 'smooth', block: 'start'});
       newStep.querySelector('h2').focus({preventScroll: true});
     });
   }finally{
@@ -324,7 +339,7 @@ function showResult(payload, opts){
     sNote.hidden = false;
   }
 
-  Scene.finale(
+  SceneApi.finale(
     {screen: $('sealScreen'), envelope: $('envelope'), caption: $('sealCaption'), canvas: $('burst')},
     ["Pieghiamo il biglietto...", "...lo chiudiamo nella busta...", attending ? "...ed è consegnato!" : "...e ti teniamo il posto per l'anno prossimo."],
     () => {
@@ -333,8 +348,8 @@ function showResult(payload, opts){
       progressLabel.hidden = true;
       $('success').hidden = false;
       card.scrollIntoView({behavior: 'auto', block: 'nearest'});
-      Scene.popIn(stamp);
-      Scene.starFlash();
+      SceneApi.popIn(stamp);
+      SceneApi.starFlash();
       $('successTitle').focus({preventScroll: true});
     });
 }
@@ -419,4 +434,8 @@ document.querySelectorAll('.contact-email').forEach(a => {
 // init
 const restored = restoreProgress();
 refreshFlow();
-Scene.startIntro({resume: restored, onEnter: refreshFlow});
+try{
+  SceneApi.startIntro({resume: restored, onEnter: refreshFlow});
+}catch(e){
+  showFormFallback();
+}

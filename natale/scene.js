@@ -1,5 +1,7 @@
 // Scena in pixel art (intro, transizione, sfondo del modulo) e animazioni del modulo.
 // Nessuna dipendenza esterna. Con "riduci movimento" attivo nel sistema, tutto resta fermo.
+document.documentElement.classList.add('js');
+
 const Scene = (() => {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -109,6 +111,7 @@ const Scene = (() => {
       setTimeout(finish, SHEET_DELAY + SHEET_MS);
     }
 
+    if(!resume) page.inert = true;   // finché l'intro è visibile il modulo non è raggiungibile
     layout();
     window.addEventListener('resize', () => { layout(); lastDraw = -1e9; render(performance.now()); });
     document.addEventListener('visibilitychange', () => { if(!document.hidden) run(); });
