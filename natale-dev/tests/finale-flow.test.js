@@ -20,8 +20,16 @@ test('invio fallito: la busta si riapre', () => {
   assert.strictEqual(f.phase(210), 'reopening');
   assert.strictEqual(f.phase(231), 'closed');
 });
-test('doppio start ignorato, skip accorcia solo la ceralacca', () => {
+test('doppio start ignorato, skip senza esito accorcia la ceralacca e va a done all\'esito', () => {
   const f = mk(); f.start(0); f.start(80); f.skip(20);
   assert.strictEqual(f.phase(21), 'waiting');
-  f.resolve('ok', 30); assert.strictEqual(f.phase(81), 'done');
+  f.resolve('ok', 30); assert.strictEqual(f.phase(30), 'done');
+});
+test('skip con esito ok già noto: dritto a done', () => {
+  const f = mk(); f.start(0); f.resolve('ok', 10); f.skip(20);
+  assert.strictEqual(f.phase(20), 'done');
+});
+test('skip con esito fail: la busta si riapre comunque', () => {
+  const f = mk(); f.start(0); f.resolve('fail', 10); f.skip(20);
+  assert.strictEqual(f.phase(20), 'reopening');
 });

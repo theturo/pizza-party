@@ -102,7 +102,9 @@ const Scene = (() => {
       raf = 0;
       if(document.hidden || reduced) return;
       if(now - lastDraw >= FRAME_MS){ lastDraw = now; if(DEV) window.__frames++; render(now); }
-      raf = requestAnimationFrame(tick);
+      // dietro il modulo la stanza sta ferma: si ridisegna solo su richiesta (resize, redraw)
+      if(mode === 'dim' && !stage.override) return;
+      if(!raf) raf = requestAnimationFrame(tick);   // un ridisegno richiesto dentro il fotogramma può aver già riavviato il ciclo
     }
     function run(){
       if(reduced){ render(performance.now()); return; }
@@ -271,7 +273,7 @@ const Scene = (() => {
   }
 
   // Disegno della scena del finale per la fase `ph` (progresso p), sopra la stanza già disegnata.
-  function drawFinaleScene(ctx, view, t, ph, p, sealed){
+  function drawFinaleScene(ctx, view, t, ph, p){
     const P = PixelSprites, E = PixelEngine, R = PixelRoom;
     const ex = view.ox + ENV.x, ey = view.oy + ENV.y;
     let arm = 'point', stampDy = 0, stretch = false, still = false;
@@ -398,7 +400,7 @@ const Scene = (() => {
       }
       R.draw(ctx, t, view, {dim: ph === 'reopening' ? DIM * p : 0});
       drawFinaleScene(ctx, view, t, ph, p);
-      if(ph === 'reopening') setCaption('');
+      if(ph === 'reopening'){ skip.hidden = true; setCaption(''); }
       else if(ph === 'posting') setCaption(captions[2]);
       else setCaption(ph === 'sealing' && p < .6 ? captions[0] : captions[1]);
     }
@@ -409,6 +411,7 @@ const Scene = (() => {
     skip.hidden = false;
     setCaption(captions[0]);
     stage.redraw();
+    skip.focus({preventScroll: true});   // il modulo è inert: il focus passa a "Salta"
 
     return {
       succeed(outcome, onDone){

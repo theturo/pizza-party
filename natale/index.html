@@ -14,13 +14,13 @@
 <meta name="description" content="La cena di Natale tra amici: facci sapere se ci sei.">
 <meta name="theme-color" content="#1a100b">
 <link rel="preload" href="fonts/pixelify-sans.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
 <canvas id="sceneCanvas" aria-hidden="true"></canvas>
 
 <section class="intro" id="intro">
-  <div class="intro-head"><h1>Cena di Natale</h1><p data-cfg="weekdayDate">Sabato 19 dicembre 2026</p><p>dalle 20:00</p></div>
+  <div class="intro-head"><p class="intro-title">Cena di Natale</p><p data-cfg="weekdayDate">Sabato 19 dicembre 2026</p><p>dalle 20:00</p></div>
   <button type="button" class="btn-pixel" id="introEnter">Iscriviti</button>
 </section>
 
@@ -38,6 +38,11 @@
           <circle cx="30" cy="17" r="4" fill="#d9c3a0"/>
         </svg>
       </div>
+
+      <header class="sheet-head">
+        <h1 class="sheet-title">Cena di Natale</h1>
+        <p class="sheet-date" data-cfg="weekdayDate">Sabato 19 dicembre 2026</p>
+      </header>
 
       <canvas id="progressCanvas" class="progress-track" aria-hidden="true"></canvas>
       <p class="progress-label" id="progressLabel" aria-live="polite"></p>
@@ -179,11 +184,11 @@
 <!-- finale: didascalia e "Salta" sopra la scena (il disegno è sul canvas della scena) -->
 <section class="finale" id="finale" hidden><p id="finaleCaption" role="status"></p><button type="button" class="finale-skip" id="finaleSkip">Salta ›</button></section>
 
-<script src="pixel/sprites.js?v=10"></script>
-<script src="pixel/engine.js?v=10"></script>
-<script src="pixel/room.js?v=10"></script>
-<script src="pixel/finale-flow.js?v=10"></script>
-<script src="scene.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="pixel/sprites.js?v=11"></script>
+<script src="pixel/engine.js?v=11"></script>
+<script src="pixel/room.js?v=11"></script>
+<script src="pixel/finale-flow.js?v=11"></script>
+<script src="scene.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

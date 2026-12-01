@@ -120,8 +120,10 @@ L'oggetto `Scene` (`natale/scene.js`) espone solo queste funzioni, usate da `app
 - `reveal(el, open)`: apre o chiude i blocchi a comparsa.
 - `progress(index, total, direction)`: sposta il mini T-rex sulla pista dell'avanzamento.
 - `react(answer)`: reazione del mini T-rex a sì / no (`'forse'` non reagisce).
-- `beginFinale({attending, captions})`: avvia il finale e restituisce `{succeed(outcome, onDone), fail()}`;
-  `fail()` riapre il foglio con le risposte intatte.
+- `beginFinale({captions})`: avvia il finale e restituisce `{succeed(outcome, onDone), fail()}`;
+  `fail()` riapre il foglio con le risposte intatte. "Salta" accorcia la ceralacca e va dritto all'esito
+  appena c'è la conferma (se l'invio fallisce la busta si riapre comunque).
+- `restoreForm()`: torna subito, in modo sincrono, al modulo (idempotente); serve a `fail()` e alla rete di sicurezza.
 - `reduced`: vale `true` con "riduci movimento" attivo (nessuna animazione: solo stati finali).
 
 Con la pagina non visibile i cicli di animazione si fermano; l'intro non blocca mai il modulo
@@ -131,7 +133,7 @@ Interruttori di sviluppo (funzionano **solo su localhost / 127.0.0.1**):
 
 - `?simula=fallimento`: l'invio fallisce di proposito, per vedere il finale che si riapre.
 - `?ridotto=1`: forza `Scene.reduced = true`, per provare il percorso "riduci movimento".
-- `window.__frames`: contatore dei fotogrammi disegnati dalla scena (si ferma a pagina nascosta).
+- `window.__frames`: contatore dei fotogrammi disegnati dalla scena (si ferma a pagina nascosta e mentre si compila il modulo: la stanza sta ferma).
 
 Da **tenere** invariato (logica, indipendente dalla grafica): configurazione, passi e salti,
 validazioni, salvataggio locale, invio e verifica, link al calendario in `natale/app.js`;

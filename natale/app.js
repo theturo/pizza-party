@@ -439,7 +439,7 @@ form.addEventListener('submit', async e => {
 
     // anti-spam: honeypot + invio troppo rapido (finto successo, nessun invio)
     if($('website').value.trim() || (Date.now() - formStartedAt) < 3000){
-      const fake = SceneApi.beginFinale({attending: attending, captions: captions});
+      const fake = SceneApi.beginFinale({captions: captions});
       keepLocked = true;
       fake.succeed('ok', () => showResult(payload, {}));
       return;
@@ -448,11 +448,21 @@ form.addEventListener('submit', async e => {
     // Il finale parte subito, al tocco: la piega e la ceralacca riempiono l'attesa della rete.
     submitBtn.disabled = true;
     setLoadingLabel(submitBtn, "Invio in corso");
-    const fin = SceneApi.beginFinale({attending: attending, captions: captions});
+    let fin;
+    try{
+      fin = SceneApi.beginFinale({captions: captions});
+    }catch(err){
+      if(SceneApi.restoreForm) SceneApi.restoreForm();
+      resetSubmit();
+      formError.textContent = "Non siamo riusciti a registrare la risposta. Riprova tra poco, oppure scrivi ad Arturo.";
+      formError.classList.add('show');
+      return;
+    }
     let outcome;
     try{
       outcome = await submitPayload(payload);
       if(outcome !== 'fail'){
+        clearProgress();   // la risposta è partita: niente ripristino di dati vecchi al ricaricamento
         fin.succeed(outcome, () => showResult(payload, {caveat: outcome === 'caveat'}));
         keepLocked = true;
         return;

@@ -11,6 +11,7 @@
     let sealEnd = null;     // fine della ceralacca (si accorcia con skip)
     let outcome = null;     // 'ok' | 'caveat' | 'fail'
     let resolvedAt = 0;
+    let skipped = false;    // "Salta": appena c'è un esito positivo si va dritti all'esito
 
     return {
       start(now) {
@@ -25,11 +26,13 @@
       },
       skip(now) {
         if (t0 === null || outcome === 'fail') return;
+        skipped = true;
         sealEnd = Math.min(sealEnd, Math.max(now, t0));
       },
       phase(now) {
         if (t0 === null) return 'idle';
         if (outcome === 'fail') return now < resolvedAt + reopenMs ? 'reopening' : 'closed';
+        if (skipped && outcome !== null) return 'done';
         if (now < sealEnd) return 'sealing';
         if (outcome === null) return 'waiting';
         return now < Math.max(sealEnd, resolvedAt) + postMs ? 'posting' : 'done';
@@ -43,9 +46,7 @@
         if (ph === 'posting') return clamp((now - Math.max(sealEnd, resolvedAt)) / postMs);
         if (ph === 'reopening') return clamp((now - resolvedAt) / reopenMs);
         return ph === 'idle' ? 0 : 1;
-      },
-      // avanzamento della ceralacca, anche quando si è già oltre (per il disegno di waiting/posting)
-      sealed(now) { return t0 !== null && now >= sealEnd; }
+      }
     };
   }
 
