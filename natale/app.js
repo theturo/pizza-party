@@ -181,6 +181,7 @@ function renderProgress(){
   const vis = visibleSteps();
   const cur = vis.indexOf(steps[currentIndex]);
   SceneApi.progress(cur, vis.length, lastDirection);
+  lastDirection = 0;   // consumato: le chiamate successive (es. cambio di risposta) non sono camminate
   const heading = steps[currentIndex].querySelector('h2').textContent.trim();
   progressLabel.textContent = vis.length > 1 ? 'Passo ' + (cur + 1) + ' di ' + vis.length + ' — ' + heading : heading;
 

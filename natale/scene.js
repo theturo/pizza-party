@@ -321,8 +321,10 @@ const Scene = (() => {
       });
       document.addEventListener('visibilitychange', () => {
         if(document.hidden) return;
-        trackDraw(performance.now());
-        if(trackBusy(performance.now()) || tr.pending) trackRun();
+        const now = performance.now();
+        if(tr.reactPose && now - tr.reactAt >= REACT_MS) tr.reactPose = null;
+        trackDraw(now);
+        if(trackBusy(now) || tr.pending) trackRun();
       });
       tr.first = true;
     }
@@ -333,8 +335,10 @@ const Scene = (() => {
     const first = tr.first;
     tr.first = false;
     tr.tx = target;
+    if(!first && !reduced && tr.walking && direction === 0){ tr.flip = target < tr.x; return; }   // ridisegno senza cambio di passo: la camminata prosegue
     if(first || reduced || direction === 0 || target === Math.round(tr.x)){
       tr.x = target; tr.walking = false; tr.hopAt = -1;
+      if(tr.pending){ const a = tr.pending; tr.pending = null; startReaction(a, performance.now()); }
       trackDraw(performance.now());
       return;
     }
@@ -344,7 +348,9 @@ const Scene = (() => {
   }
 
   function react(answer){
-    if(!tr.cvs || (answer !== 'si' && answer !== 'no')) return;
+    if(!tr.cvs) return;
+    tr.pending = null;   // l'ultima risposta vince, anche se è 'forse'
+    if(answer !== 'si' && answer !== 'no') return;
     const now = performance.now();
     if(tr.walking || tr.hopAt >= 0){ tr.pending = answer; return; }
     startReaction(answer, now);
