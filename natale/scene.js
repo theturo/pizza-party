@@ -1,14 +1,20 @@
 // Scena in pixel art (intro, transizione, sfondo del modulo) e animazioni del modulo.
 // Nessuna dipendenza esterna. Con "riduci movimento" attivo nel sistema, tutto resta fermo.
 const Scene = (() => {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Interruttori di sviluppo: solo su localhost. ?ridotto=1 forza "riduci movimento";
+  // window.__frames conta i fotogrammi disegnati dal ciclo della scena.
+  const DEV = ['localhost', '127.0.0.1'].indexOf(location.hostname) !== -1;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    || (DEV && new URLSearchParams(location.search).get('ridotto') === '1');
+  if(DEV) window.__frames = 0;
+  if(reduced) document.documentElement.classList.add('reduced');
   const $ = id => document.getElementById(id);
 
   const DIM = .45;          // velo scuro dietro il modulo
   const FRAME_MS = 83;      // ~12 fotogrammi al secondo
   const LEAVE_MS = 500;     // uscita dei dinosauri
   const SHEET_DELAY = 250, SHEET_MS = 550;   // il foglio sale: 250 + 550 = 800 ms in tutto
-  const TREX_W = 40;
+  const TREX_W = Math.max.apply(null, PixelSprites.TREX.map(r => r.length));   // larghezza del T-rex, dalla sprite
 
   // Il canvas della scena è uno solo: lo prepara startIntro, lo usano intro, modulo e finale.
   // `override`, se impostato, disegna al posto del disegno dell'intro (è il finale a usarlo).
@@ -94,7 +100,7 @@ const Scene = (() => {
     function tick(now){
       raf = 0;
       if(document.hidden || reduced) return;
-      if(now - lastDraw >= FRAME_MS){ lastDraw = now; render(now); }
+      if(now - lastDraw >= FRAME_MS){ lastDraw = now; if(DEV) window.__frames++; render(now); }
       raf = requestAnimationFrame(tick);
     }
     function run(){

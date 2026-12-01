@@ -444,18 +444,25 @@ form.addEventListener('submit', async e => {
     submitBtn.disabled = true;
     setLoadingLabel(submitBtn, "Invio in corso");
     const fin = SceneApi.beginFinale({attending: attending, captions: captions});
-    const outcome = await submitPayload(payload);
-    if(outcome === 'fail'){
-      await fin.fail();
-      resetSubmit();
-      formError.textContent = lastSubmitError || "Non siamo riusciti a registrare la risposta. Riprova tra poco, oppure scrivi ad Arturo.";
-      formError.classList.add('show');
-      formError.scrollIntoView({behavior: 'auto', block: 'nearest'});
-      submitBtn.focus({preventScroll: true});
-      return;
+    let outcome;
+    try{
+      outcome = await submitPayload(payload);
+      if(outcome !== 'fail'){
+        fin.succeed(outcome, () => showResult(payload, {caveat: outcome === 'caveat'}));
+        keepLocked = true;
+        return;
+      }
+    }catch(err){
+      // un errore imprevisto vale come invio fallito: il finale non resta mai in sospeso
+      outcome = 'fail';
+      lastSubmitError = '';
     }
-    keepLocked = true;
-    fin.succeed(outcome, () => showResult(payload, {caveat: outcome === 'caveat'}));
+    try{ await fin.fail(); }catch(err){ /* il finale si è già chiuso */ }
+    resetSubmit();
+    formError.textContent = lastSubmitError || "Non siamo riusciti a registrare la risposta. Riprova tra poco, oppure scrivi ad Arturo.";
+    formError.classList.add('show');
+    formError.scrollIntoView({behavior: 'auto', block: 'nearest'});
+    submitBtn.focus({preventScroll: true});
   }finally{
     if(!keepLocked) submitting = false;
   }

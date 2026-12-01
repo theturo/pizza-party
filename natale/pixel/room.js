@@ -44,8 +44,8 @@
       }
     }
     // piccolo riflesso sui mattoni, a mano
-    [[3, 6], [19, 14], [35, 22], [11, 30], [27, 38], [41, 46], [7, 54]].forEach(function (p) {
-      R(fx + p[0], fy + p[1] + 1, 2, 1, '#cdb49a');
+    [[3, 12], [19, 14], [35, 22], [8, 30], [41, 46], [7, 54]].forEach(function (p) {
+      R(fx + p[0], fy + p[1], 2, 1, '#cdb49a');
     });
     // bocca del camino
     R(ox + 33, oy + 80, 24, 34, '#160a0a');
@@ -68,7 +68,7 @@
 
     // fuoco animato
     for (let f = 0; f < 4; f++) {
-      const cxf = ox + 38 + f * 5, env = 1 - Math.abs(f - 1.5) / 2.5;
+      const cxf = ox + FIRE.x - 7 + f * 5, env = 1 - Math.abs(f - 1.5) / 2.5;
       const h = Math.round((8 + 10 * env) * (0.8 + 0.2 * Math.sin(t * 0.01 + f * 1.7)));
       for (let y = 0; y < h; y++) {
         const q = y / h, hw = Math.round((2 + env * 2) * Math.pow(1 - q, 0.6));

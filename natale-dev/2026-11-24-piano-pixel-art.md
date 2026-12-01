@@ -49,7 +49,7 @@
 | `natale/index.html` (modificato) | Nuova intro e finale, `<form>` invariato tranne il Secret Santa. |
 | `natale/app.js` (modificato) | Secret Santa tolto, agganci nuovi a `Scene`. |
 | `natale-dev/apps-script.gs`, `HANDOFF.md`, `SETUP.md` (modificati) | Secret Santa tolto. |
-| `natale-dev/tests/*.test.js` (nuovi) | Test Node. Esecuzione: `node --test natale-dev/tests/` dalla radice della repo. |
+| `natale-dev/tests/*.test.js` (nuovi) | Test Node. Esecuzione: `node --test natale-dev/tests/*.test.js` dalla radice della repo. |
 
 Schema dei file "a doppio uso":
 
@@ -108,7 +108,7 @@ In `index.html` eliminare la `<section class="step" id="ss-step">`. In `app.js`:
 
 - [ ] **Passo 4: eseguire i test**
 
-Comando: `node --test natale-dev/tests/`
+Comando: `node --test natale-dev/tests/*.test.js`
 Atteso: PASS.
 
 - [ ] **Passo 5: verifica nel browser**
@@ -181,7 +181,7 @@ Atteso: FAIL (moduli inesistenti).
 
 - [ ] **Passo 4: creare `engine.js`** con le tre funzioni dell'Interfaccia (con `flip` la colonna è `x + (larghezza della riga più lunga - 1 - col)`).
 
-- [ ] **Passo 5: eseguire i test** — `node --test natale-dev/tests/` → PASS.
+- [ ] **Passo 5: eseguire i test** — `node --test natale-dev/tests/*.test.js` → PASS.
 
 - [ ] **Passo 6: commit** — `git add natale/pixel natale-dev/tests/engine.test.js && git commit -m "Cena di Natale: sprite dei dinosauri e motore pixel"`
 
@@ -217,7 +217,7 @@ test('il fuoco resta al centro della composizione', () => {
 
 - [ ] **Passo 3: implementare `room.js`** partendo dalla funzione `room()` della bozza approvata (coordinate di composizione 90×160 + `ox, oy`), rifinendo nello stile del design §5.2 (toni netti, niente retinatura). Parete, carta da parati e festone riempiono tutta la larghezza `cols` e l'altezza sopra il camino; pavimento e tappeto tutta la parte sotto. Con `opts.dim` (0–1) sovrapporre un velo scuro `rgba(26,8,14,dim)` per lo sfondo del modulo.
 
-- [ ] **Passo 4:** `node --test natale-dev/tests/` → PASS.
+- [ ] **Passo 4:** `node --test natale-dev/tests/*.test.js` → PASS.
 
 - [ ] **Passo 5: commit** — `git commit -m "Cena di Natale: la stanza in pixel art"` (con `git add` dei due file).
 
@@ -266,7 +266,7 @@ Markup dell'intro (dentro `<body>`, prima della pagina del modulo):
 - Consuma: `PixelEngine.progressStops`.
 - Produce: `Scene.progress(index: number, total: number, direction: 1 | -1 | 0) → void` (il mini T-rex cammina fino a `progressStops(total, trackCols, 16)[index]`, girato a sinistra se `direction === -1`, saltello all'arrivo; regalo `GIFT` in fondo alla pista); `Scene.react(answer: 'si' | 'forse' | 'no') → void` (`si`: esulta 1 s; `no`: testa bassa 1 s; `forse`: niente).
 
-- [ ] **Passo 1:** aggiungere gli sprite del mini T-rex disegnati pixel per pixel (stesso personaggio: cappello, maglione rosso con fascia, occhi chiusi sorridenti) ed eseguire `node --test natale-dev/tests/` → PASS.
+- [ ] **Passo 1:** aggiungere gli sprite del mini T-rex disegnati pixel per pixel (stesso personaggio: cappello, maglione rosso con fascia, occhi chiusi sorridenti) ed eseguire `node --test natale-dev/tests/*.test.js` → PASS.
 
 - [ ] **Passo 2: `scene.js`** — canvas della pista largo quanto il foglio diviso per la scala del foglio (2× sotto i 600 px di larghezza, 3× sopra), alto 20 righe; implementare `progress` e `react` dell'Interfaccia; con `Scene.reduced` disegnare direttamente la posa finale.
 
@@ -327,9 +327,9 @@ test('doppio start ignorato, skip accorcia solo la ceralacca', () => {
 
 - [ ] **Passo 2:** `node --test natale-dev/tests/finale-flow.test.js` → FAIL.
 
-- [ ] **Passo 3: implementare `finale-flow.js`** secondo le regole dell'Interfaccia → `node --test natale-dev/tests/` → PASS.
+- [ ] **Passo 3: implementare `finale-flow.js`** secondo le regole dell'Interfaccia → `node --test natale-dev/tests/*.test.js` → PASS.
 
-- [ ] **Passo 4: sprite del finale** (pixel per pixel, palette esistente: busta color carta con contorno, ceralacca rossa con stella oro, cassetta rossa con fiocco e neve) → `node --test natale-dev/tests/` → PASS.
+- [ ] **Passo 4: sprite del finale** (pixel per pixel, palette esistente: busta color carta con contorno, ceralacca rossa con stella oro, cassetta rossa con fiocco e neve) → `node --test natale-dev/tests/*.test.js` → PASS.
 
 - [ ] **Passo 5: `scene.js`** — per fase: `sealing` = foglio che si piega ed entra nella busta (0–60%), T-rex che preme il sigillo (60–100%); `waiting` = busta sigillata, dinosauri in posa d'attesa (respiro, annuire); `posting` = brontosauro con `BRONTO_STRETCH` porta la busta alla `MAILBOX` in `PixelRoom.SPOTS.mailbox`, la busta cade dentro, il T-rex saluta; `reopening` = busta che si riapre e scena che sfuma. Didascalie in `#finaleCaption`: le tre attuali di `showResult()`. `#finaleSkip` → `flow.skip`. Con `Scene.reduced`: niente sequenza, a esito `ok`/`caveat` subito `onDone`, a `fail` subito `closed`.
 
@@ -358,6 +358,6 @@ test('doppio start ignorato, skip accorcia solo la ceralacca', () => {
 
 - [ ] **Passo 4: pagina non visibile** — cambiare scheda e tornare: in console un contatore dei fotogrammi (`window.__frames`, solo su localhost) non avanza mentre la scheda è nascosta.
 
-- [ ] **Passo 5: test e pulizia** — `node --test natale-dev/tests/` → PASS; console senza errori né violazioni CSP in tutti i passaggi (intro, modulo, finale sì, finale no).
+- [ ] **Passo 5: test e pulizia** — `node --test natale-dev/tests/*.test.js` → PASS; console senza errori né violazioni CSP in tutti i passaggi (intro, modulo, finale sì, finale no).
 
 - [ ] **Passo 6: commit** — `git commit -m "Cena di Natale: adattamento PC, riduci movimento e pulizia"`.

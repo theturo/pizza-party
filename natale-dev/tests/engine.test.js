@@ -27,3 +27,14 @@ test('drawSprite salta i trasparenti, rispetta flip e dy', () => {
   E.drawSprite(ctx, ['o.', '.o'], 10, 20, {pal: {o: '#000000'}, flip: true, dy: (c, r) => r});
   assert.deepStrictEqual(calls, [[11, 20, '#000000'], [10, 22, '#000000']]);
 });
+
+test('i mini T-rex hanno tutti la stessa misura e il regalo è 9x9', () => {
+  const dims = a => [a[0].length, a.length];
+  const base = dims(S.MINI_TREX_WALK1);
+  for (const n of ['MINI_TREX_WALK1', 'MINI_TREX_WALK2', 'MINI_TREX_HOP', 'MINI_TREX_CHEER', 'MINI_TREX_SAD']) {
+    assert.ok(S[n].every(r => r.length === base[0]), n + ': righe di larghezza diversa');
+    assert.deepStrictEqual(dims(S[n]), base, n);
+  }
+  assert.ok(S.GIFT.every(r => r.length === 9));
+  assert.deepStrictEqual(dims(S.GIFT), [9, 9]);
+});

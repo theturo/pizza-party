@@ -1,9 +1,9 @@
 # Cena di Natale 2026 — handoff
 
-Passaggio di consegne per la nuova sessione che rifarà la parte grafica in **pixel art**
-(tema: Natale + dinosauri). Qui c'è solo ciò che riguarda l'evento, il modulo e il sito:
-le scelte grafiche e di animazione delle sessioni precedenti sono **scartate** e non vanno
-prese come riferimento.
+Passaggio di consegne. La parte grafica è **già rifatta in pixel art** (tema: Natale + dinosauri).
+Per le scelte grafiche vedi `natale-dev/2026-11-24-design-pixel-art.md` (design) e
+`natale-dev/2026-11-24-piano-pixel-art.md` (piano di lavoro, compiti 1–7 completati).
+Questo file raccoglie ciò che riguarda l'evento, il modulo, il sito e lo stato attuale del codice.
 
 ## La richiesta
 
@@ -12,12 +12,8 @@ del modulo di iscrizione del PizzaParty (radice di questa repo: `index.html`, `a
 L'evento è indipendente dal PizzaParty: la repo serve come riferimento di funzionamento e
 perché la pagina va pubblicata sullo stesso sito, a un indirizzo diverso.
 
-Obiettivi dichiarati da Arturo:
-
-- un'esperienza tematica curata, con molto lavoro sulle animazioni;
-- un layout pensato per PC e uno pensato per telefono (non solo lo stesso layout ristretto);
-- i dinosauri sono la mascotte del PizzaParty e devono essere i personaggi della scena.
-  Non esiste un disegno ufficiale della mascotte: va inventata.
+Obiettivi dichiarati da Arturo: un'esperienza tematica curata, con i dinosauri (mascotte del
+PizzaParty) come personaggi della scena, pensata **prima per il telefono** e adattata al PC.
 
 ## Dove sta e come viene pubblicata
 
@@ -34,8 +30,8 @@ Obiettivi dichiarati da Arturo:
   dallo stesso sito; connessioni solo verso `script.google.com` e
   `script.googleusercontent.com`. Una nuova grafica che usi immagini, font o librerie esterne
   deve tenerne conto (meglio ospitare tutto in `natale/`).
-- I font del sito sono in `../fonts/` (Fraunces e Kalam, licenza OFL) e si possono riusare;
-  per la pixel art probabilmente servirà un font pixel da ospitare localmente (con licenza).
+- Il font pixel (Pixelify Sans, licenza OFL) è ospitato in `natale/fonts/` con la sua licenza;
+  si usa solo per titoli, etichette dei passi e pulsanti. Il resto è font di sistema.
 
 ## Dati dell'evento (decisi)
 
@@ -101,40 +97,49 @@ provvisorie. Arturo vuole rivederle una per una più avanti.
   passare l'URL `/exec`, da mettere in `CONFIG.SCRIPT_URL`.
 - Mai provato contro un foglio vero: è stato testato solo l'invio simulato.
 
-## Cosa riusare e cosa buttare
+## Stato attuale della grafica
 
-Da **tenere** (logica, indipendente dalla grafica):
+Struttura: scena unica in pixel art su un solo `<canvas id="sceneCanvas">`, 90x160 pixel logici
+ingranditi a **scala intera** (`PixelEngine.fitScene`), estesa ai lati (parete e pavimento) invece
+di lasciare bande vuote. Sequenza: intro (T-rex e brontosauro) → modulo (foglio di carta sopra la
+scena sfocata, con il mini T-rex come avanzamento) → finale con busta, ceralacca e cassetta delle
+lettere. Accessibilità: la grafica è `aria-hidden`; il `<form>` è vero e usabile da tastiera.
 
-- `natale/app.js`: configurazione, passi e salti, validazioni, salvataggio
-  locale, invio e verifica, link al calendario. Usa un oggetto `Scene` (definito in
-  `natale/scene.js`) solo tramite queste funzioni: `Scene.stepSwap`, `Scene.reveal`,
-  `Scene.finale`, `Scene.popIn`, `Scene.starFlash`, `Scene.reduced`. La nuova grafica
-  può fornire le stesse funzioni con un'implementazione nuova, oppure si adatta `app.js`.
-- La struttura del `<form>` in `natale/index.html` (id e `name` dei campi sono quelli letti
-  da `app.js`).
-- `natale-dev/apps-script.gs` e `natale-dev/SETUP.md`.
+File:
 
-Da **rifare da zero** (scelte grafiche scartate): `natale/styles.css`, `natale/scene.js`,
-tutte le illustrazioni SVG, l'apertura e il finale in `natale/index.html`, palette, font
-del titolo, impaginazione PC/telefono.
+- `natale/pixel/sprites.js` (sprite e palette), `engine.js` (scala, `drawSprite`, tappe
+  dell'avanzamento), `room.js` (la stanza), `finale-flow.js` (tempi e fasi del finale).
+- `natale/scene.js` (oggetto `Scene`), `natale/app.js` (logica del modulo), `natale/styles.css`.
+- Test: `node --test natale-dev/tests/*.test.js`.
 
-Uniche indicazioni di Arturo sulla resa che restano valide:
+L'oggetto `Scene` (`natale/scene.js`) espone solo queste funzioni, usate da `app.js` tramite
+`SceneApi`:
 
-- vuole qualcosa di **d'impatto**, non "semplice"; un effetto 3D simulato era gradito;
-- **ambientazione**: una stanza natalizia con camino (va tenuta), con i dinosauri vestiti
-  con maglioni natalizi come personaggi (due o tre, di specie diverse);
-- i dinosauri devono **vivere nella stanza** (piccole azioni ricorrenti), **reagire al
-  modulo** (seguire, esultare quando si avanza, reagire a sì/no) ed essere **protagonisti
-  del finale**;
-- **finale**: la risposta chiusa in una **busta con la ceralacca** (preferita al pacco
-  regalo, che è stato scartato);
-- vanno mantenute le **transizioni** tra i passi del modulo (passaggio animato da un passo
-  all'altro) e l'idea di un'**apertura** prima della pagina;
-- nuovo stile: **pixel art**, Natale + dinosauri.
+- `startIntro({resume, onEnter})`: prepara il canvas e mostra l'intro; con `resume` salta al modulo.
+- `stepSwap(oldEl, newEl, direction, commit)`: passaggio animato tra i passi del modulo.
+- `reveal(el, open)`: apre o chiude i blocchi a comparsa.
+- `progress(index, total, direction)`: sposta il mini T-rex sulla pista dell'avanzamento.
+- `react(answer)`: reazione del mini T-rex a sì / no (`'forse'` non reagisce).
+- `beginFinale({attending, captions})`: avvia il finale e restituisce `{succeed(outcome, onDone), fail()}`;
+  `fail()` riapre il foglio con le risposte intatte.
+- `reduced`: vale `true` con "riduci movimento" attivo (nessuna animazione: solo stati finali).
 
-Accorgimenti tecnici da conservare in qualsiasi grafica: rispetto di "riduci movimento"
-del sistema, animazioni ferme quando la scena non è visibile, possibilità di saltare
-l'apertura, nessuna dipendenza da CDN (vedi CSP).
+Con la pagina non visibile i cicli di animazione si fermano; l'intro non blocca mai il modulo
+(se la scena non parte resta il modulo semplice).
+
+Interruttori di sviluppo (funzionano **solo su localhost / 127.0.0.1**):
+
+- `?simula=fallimento`: l'invio fallisce di proposito, per vedere il finale che si riapre.
+- `?ridotto=1`: forza `Scene.reduced = true`, per provare il percorso "riduci movimento".
+- `window.__frames`: contatore dei fotogrammi disegnati dalla scena (si ferma a pagina nascosta).
+
+Da **tenere** invariato (logica, indipendente dalla grafica): configurazione, passi e salti,
+validazioni, salvataggio locale, invio e verifica, link al calendario in `natale/app.js`;
+gli id e i `name` del `<form>` in `natale/index.html`; `natale-dev/apps-script.gs` e `SETUP.md`.
+
+Indicazioni di Arturo sulla resa, già realizzate: stanza natalizia con camino, dinosauri come
+personaggi (T-rex e brontosauro), finale con busta e ceralacca, apertura prima del modulo,
+transizioni tra i passi.
 
 ## Punti aperti
 

@@ -200,9 +200,8 @@ input[aria-invalid="true"]{border-color:var(--red);}
 .btn:active:not(:disabled){transform:translateY(2px);}
 .btn:disabled{opacity:.45;cursor:default;}
 .btn:focus-visible,.pay-btn:focus-visible,.privacy summary:focus-visible{outline:3px solid var(--red);outline-offset:2px;}
-.privacy summary:focus-visible{outline-color:#ffe08a;}
 .btn-primary{color:#fff6e4;background:var(--red-hot);box-shadow:0 3px 0 var(--red-dark);}
-.btn-primary:hover:not(:disabled){background:#d63c38;}
+.btn-primary:hover:not(:disabled){background:#b3262e;}
 .btn-ghost{color:var(--ink);background:transparent;border-color:var(--ink-soft);}
 .submit-btn{display:none;width:100%;margin-top:24px;}
 .loading-dots span{display:inline-block;width:5px;height:5px;margin-left:4px;background:currentColor;animation:dots 1s infinite;}
@@ -224,9 +223,9 @@ input[aria-invalid="true"]{border-color:var(--red);}
 .success-note{margin:12px 0;padding:10px 12px;font-size:14px;background:rgba(158,31,43,.1);border:2px solid var(--paper-edge);}
 .cal-link{display:inline-block;flex:none;margin-top:16px;}
 
-.privacy{margin:22px 0 0;font-size:14px;color:#f7e7c6;}
+.privacy{margin:22px 0 0;padding-top:6px;font-size:14px;color:var(--ink);border-top:2px dashed var(--paper-edge);}   /* dentro il foglio: mai sopra la scena */
 .privacy summary{cursor:pointer;min-height:44px;padding:10px 4px;}
-.privacy a{color:#ffe08a;}
+.privacy a{color:var(--red);}
 .privacy-body p{margin:8px 4px;}
 
 /* ===== FINALE: didascalia e "Salta" sopra la scena (variabili --s e --comp-* impostate da scene.js) ===== */
@@ -265,3 +264,4 @@ input[aria-invalid="true"]{border-color:var(--red);}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none !important;transition:none !important;}
 }
+.reduced *,.reduced *::before,.reduced *::after{animation:none !important;transition:none !important;}   /* stessa cosa quando scene.js forza ?ridotto=1 */
