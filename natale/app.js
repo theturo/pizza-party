@@ -350,7 +350,7 @@ function showResult(payload, opts){
   progress.hidden = true;
   progressLabel.hidden = true;
   $('success').hidden = false;
-  card.scrollIntoView({behavior: 'auto', block: 'nearest'});
+  window.scrollTo(0, 0);   // l'esito sta sotto la scena: si parte dall'alto
   $('successTitle').focus({preventScroll: true});
 }
 
@@ -457,7 +457,16 @@ form.addEventListener('submit', async e => {
       outcome = 'fail';
       lastSubmitError = '';
     }
-    try{ await fin.fail(); }catch(err){ /* il finale si è già chiuso */ }
+    let settled = false;
+    try{
+      await Promise.race([fin.fail().then(() => { settled = true; }), new Promise(r => setTimeout(r, 2000))]);
+    }catch(err){ settled = true; /* il finale si è già chiuso */ }
+    if(!settled){   // il finale non risponde: il modulo torna comunque raggiungibile
+      const pg = document.getElementById('page');
+      if(pg){ pg.classList.remove('away'); pg.inert = false; }
+      const fe = document.getElementById('finale');
+      if(fe) fe.hidden = true;
+    }
     resetSubmit();
     formError.textContent = lastSubmitError || "Non siamo riusciti a registrare la risposta. Riprova tra poco, oppure scrivi ad Arturo.";
     formError.classList.add('show');

@@ -65,6 +65,7 @@ const Scene = (() => {
       intro.style.setProperty('--s', view.scale + 'px');
       intro.style.setProperty('--comp-x', (left + view.ox * view.scale) + 'px');
       intro.style.setProperty('--comp-y', (top + view.oy * view.scale) + 'px');
+      if(page.classList.contains('is-end')) page.style.setProperty('--end-y', endY(view) + 'px');
       const fin = $('finale');
       if(fin){
         fin.style.setProperty('--s', view.scale + 'px');
@@ -183,6 +184,18 @@ const Scene = (() => {
   const ease = k => k * k * (3 - 2 * k);
   let sheetToken = 0, deskAnim = null;
 
+  // Stato finale: l'esito sta SOTTO la scena. --end-y = y (in px, nella finestra) della riga 142 della composizione.
+  function endY(view){
+    const top = (window.innerHeight - view.rows * view.scale) / 2;
+    return Math.max(0, Math.round(top + (view.oy + 142) * view.scale));
+  }
+  function enterEnd(){
+    const page = $('page'), view = stage.view();
+    if(view) page.style.setProperty('--end-y', endY(view) + 'px');
+    page.classList.add('is-end');
+    window.scrollTo(0, 0);
+  }
+
   // Il foglio del modulo scende fuori vista (inverso dell'intro) e torna su.
   function sheetOut(){
     const page = $('page'), desk = page.querySelector('.desk'), token = ++sheetToken;
@@ -194,10 +207,11 @@ const Scene = (() => {
       {duration: 300, easing: 'ease-in', fill: 'forwards'});
     deskAnim.finished.then(() => { if(token === sheetToken) page.classList.add('away'); }, () => {});
   }
-  function sheetIn(){
+  function sheetIn(mode){
     const page = $('page'), desk = page.querySelector('.desk');
     sheetToken++;
     if(deskAnim){ deskAnim.cancel(); deskAnim = null; }
+    if(mode === 'end') enterEnd();
     page.classList.remove('away');
     page.inert = false;
     if(!reduced && desk && desk.animate){
@@ -324,7 +338,7 @@ const Scene = (() => {
     if(!ctx || reduced || !el || typeof FinaleFlow === 'undefined'){
       return {
         succeed(outcome, onDone){
-          if(ctx){ canvas.classList.remove('blur'); stage.override = endFrame; stage.redraw(); }
+          if(ctx){ canvas.classList.remove('blur'); stage.override = endFrame; stage.redraw(); enterEnd(); }
           onDone();
         },
         fail(){ return Promise.resolve(); }
@@ -358,7 +372,7 @@ const Scene = (() => {
         leave();
         stage.override = endFrame;
         endFrame(now);
-        sheetIn();
+        sheetIn('end');
         if(doneCb) doneCb();
         return;
       }

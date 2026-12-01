@@ -230,6 +230,7 @@ input[aria-invalid="true"]{border-color:var(--red);}
 
 /* ===== FINALE: didascalia e "Salta" sopra la scena (variabili --s e --comp-* impostate da scene.js) ===== */
 .page.away{visibility:hidden;}
+.page.is-end .desk{padding-top:var(--end-y,0px);}   /* esito: il foglio parte sotto i dinosauri */
 .finale{
   position:fixed;inset:0;z-index:20;pointer-events:none;
   --s:4px;--comp-x:0px;--comp-y:0px;
