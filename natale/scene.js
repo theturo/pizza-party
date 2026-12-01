@@ -207,6 +207,19 @@ const Scene = (() => {
       {duration: 300, easing: 'ease-in', fill: 'forwards'});
     deskAnim.finished.then(() => { if(token === sheetToken) page.classList.add('away'); }, () => {});
   }
+  // Torna subito, in modo sincrono, allo stato del modulo (idempotente): serve a fail() e alla rete di sicurezza.
+  let abortFinale = null;
+  function restoreForm(){
+    const page = $('page'), fin = $('finale');
+    sheetToken++;
+    if(deskAnim){ deskAnim.cancel(); deskAnim = null; }
+    if(abortFinale){ abortFinale(); abortFinale = null; }
+    stage.override = null;
+    if(stage.canvas) stage.canvas.classList.add('blur');
+    if(fin) fin.hidden = true;
+    if(page){ page.classList.remove('away', 'is-end'); page.inert = false; }
+    if(stage.ctx) stage.redraw();
+  }
   function sheetIn(mode){
     const page = $('page'), desk = page.querySelector('.desk');
     sheetToken++;
@@ -378,9 +391,7 @@ const Scene = (() => {
       }
       if(ph === 'closed'){
         leave();
-        stage.override = null;
-        canvas.classList.add('blur');
-        stage.redraw();
+        restoreForm();
         sheetIn();
         if(closedCb) closedCb();
         return;
@@ -393,6 +404,7 @@ const Scene = (() => {
     }
 
     stage.override = frame;
+    abortFinale = leave;
     skip.onclick = () => flow.skip(performance.now());
     skip.hidden = false;
     setCaption(captions[0]);
@@ -555,5 +567,5 @@ const Scene = (() => {
   }
 
   document.documentElement.classList.add('js');   // per ultima: se il modulo non si valuta, il modulo semplice resta visibile
-  return {startIntro, stepSwap, reveal, beginFinale, progress, react, reduced};
+  return {startIntro, stepSwap, reveal, beginFinale, restoreForm, progress, react, reduced};
 })();

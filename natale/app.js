@@ -15,6 +15,11 @@ const SceneApi = loadedScene() || {
   reveal(el, open){ el.classList.toggle('open', open); el.inert = !open; },
   stepSwap(oldEl, newEl, direction, commit){ commit(); },
   beginFinale(){ return {succeed(outcome, done){ done(); }, fail(){ return Promise.resolve(); }}; },
+  restoreForm(){
+    const pg = document.getElementById('page'), fe = document.getElementById('finale');
+    if(pg){ pg.classList.remove('away'); pg.inert = false; }
+    if(fe) fe.hidden = true;
+  },
   progress(){}, react(){}, startIntro: showFormFallback
 };
 
@@ -457,16 +462,15 @@ form.addEventListener('submit', async e => {
       outcome = 'fail';
       lastSubmitError = '';
     }
-    let settled = false;
+    let settled = false, timer = 0;
     try{
-      await Promise.race([fin.fail().then(() => { settled = true; }), new Promise(r => setTimeout(r, 2000))]);
+      await Promise.race([
+        Promise.resolve(fin.fail()).then(() => { settled = true; }),
+        new Promise(r => { timer = setTimeout(r, 2000); })
+      ]);
     }catch(err){ settled = true; /* il finale si è già chiuso */ }
-    if(!settled){   // il finale non risponde: il modulo torna comunque raggiungibile
-      const pg = document.getElementById('page');
-      if(pg){ pg.classList.remove('away'); pg.inert = false; }
-      const fe = document.getElementById('finale');
-      if(fe) fe.hidden = true;
-    }
+    clearTimeout(timer);
+    if(!settled && SceneApi.restoreForm) SceneApi.restoreForm();   // il finale non risponde: il modulo torna subito
     resetSubmit();
     formError.textContent = lastSubmitError || "Non siamo riusciti a registrare la risposta. Riprova tra poco, oppure scrivi ad Arturo.";
     formError.classList.add('show');
