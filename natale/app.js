@@ -27,7 +27,7 @@ const SceneApi = loadedScene() || {
 const CONFIG = {
   // URL del Web App di Google Apps Script (vedi ../natale-dev/SETUP.md).
   // Finché resta il segnaposto, la pagina funziona in anteprima e non salva nulla.
-  SCRIPT_URL: "INCOLLA_QUI",
+  SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxPY8Z-OS9fv4mTBq5I1eLc6u5wum2gKTVFEpfu1pWgkJfJEdj8k06B9_EtnXmvKUES/exec",
   EVENT_TITLE: "Cena di Natale 2026",
   // "AAAA-MM-GG" (giornata intera) oppure "AAAA-MM-GGTHH:mm" (con orario).
   EVENT_START: "2026-12-19T20:00",
