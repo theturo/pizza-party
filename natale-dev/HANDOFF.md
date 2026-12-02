@@ -30,7 +30,7 @@ PizzaParty) come personaggi della scena, pensata **prima per il telefono** e ada
   dallo stesso sito; connessioni solo verso `script.google.com` e
   `script.googleusercontent.com`. Una nuova grafica che usi immagini, font o librerie esterne
   deve tenerne conto (meglio ospitare tutto in `natale/`).
-- Il font pixel (Pixelify Sans, licenza OFL) è ospitato in `natale/fonts/` con la sua licenza;
+- Il font pixel (Silkscreen, licenza OFL) è ospitato in `natale/fonts/` con la sua licenza;
   si usa solo per titoli, etichette dei passi e pulsanti. Il resto è font di sistema.
 
 ## Dati dell'evento (decisi)
