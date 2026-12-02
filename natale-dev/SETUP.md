@@ -17,6 +17,19 @@ mostra un avviso e non salva nessuna risposta.
 
 Alla prima risposta lo script crea da solo la scheda "Risposte" con le intestazioni.
 
+### Se "Estensioni > Apps Script" non si apre
+
+Succede spesso quando nel browser sono collegati più account Google: Apps Script si apre
+con l'account predefinito, che non vede il foglio. Due strade:
+
+- apri il foglio in una finestra in incognito, entrando solo con l'account proprietario,
+  e riprova da **Estensioni > Apps Script**;
+- oppure crea un progetto separato da [script.google.com](https://script.google.com)
+  (**Nuovo progetto**), incolla `apps-script.gs` e scrivi in `SHEET_ID` l'ID del foglio:
+  è il pezzo dell'indirizzo del foglio tra `/d/` e `/edit`
+  (`https://docs.google.com/spreadsheets/d/`**`QUESTO-PEZZO`**`/edit`). Il deployment è
+  identico (passi 3–5). Alla prima autorizzazione Google chiede l'accesso ai tuoi fogli.
+
 Se in seguito modifichi lo script, serve **Gestisci deployment > Modifica > Nuova versione**:
 l'URL resta lo stesso.
 

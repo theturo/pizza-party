@@ -1,6 +1,9 @@
 // Backend della Cena di Natale: riceve le risposte del modulo e le scrive nel Foglio Google.
 // Va incollato in Estensioni > Apps Script del foglio (vedi SETUP.md).
+// In alternativa può stare in un progetto Apps Script separato: in quel caso
+// incolla in SHEET_ID l'ID del foglio (il pezzo dell'URL tra /d/ e /edit).
 
+const SHEET_ID = '';   // vuoto = il foglio a cui lo script è collegato
 const SHEET_NAME = 'Risposte';
 const HEADERS = ['Ricevuta il', 'Email', 'Nome', 'Conferma', 'Partecipazione', 'Nome +1',
                  'Contributo', 'Dettaglio', 'Quota', 'Pagamento', 'Compilata il'];
@@ -9,7 +12,7 @@ const FIELDS = ['email', 'nome', 'conferma', 'partecipazione', 'plus1nome',
 const MAX_ROWS = 300;   // tetto di sicurezza contro invii automatici
 
 function getSheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADERS);
