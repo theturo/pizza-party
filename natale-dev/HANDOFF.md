@@ -53,7 +53,7 @@ Tre passi. Chi risponde "No" compila solo il primo e invia da lì.
 (Il Secret Santa non fa più parte del modulo: viene gestito a parte, con un Google Form.)
 
 1. **Chi viene a cena**
-   - Nome e cognome (obbligatorio)
+   - Nome (obbligatorio; basta il nome, ci si conosce tutti)
    - Email (obbligatoria; controllata sul backend per evitare doppie risposte)
    - Ci sarai? Sì / Forse / No
    - Vieni in compagnia? Da solo/a / Con un +1 (se +1: nome dell'accompagnatore)

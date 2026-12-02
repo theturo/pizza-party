@@ -14,7 +14,7 @@
 <meta name="description" content="La cena di Natale tra amici: facci sapere se ci sei.">
 <meta name="theme-color" content="#1a100b">
 <link rel="preload" href="fonts/silkscreen-bold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
 <canvas id="sceneCanvas" aria-hidden="true"></canvas>
@@ -62,8 +62,8 @@
             <span class="slate">Il segnaposto</span>
             <h2 tabindex="-1">Chi viene a cena</h2>
 
-            <label class="lbl" for="nome">Nome e cognome</label>
-            <input type="text" id="nome" name="nome" required placeholder="Mario Rossi" autocomplete="name" aria-describedby="err-nome">
+            <label class="lbl" for="nome">Nome</label>
+            <input type="text" id="nome" name="nome" required placeholder="Mario" autocomplete="given-name" aria-describedby="err-nome">
             <div class="error-msg" id="err-nome" role="alert">Serve il tuo nome per il segnaposto.</div>
 
             <label class="lbl" for="email">Email</label>
@@ -184,11 +184,11 @@
 <!-- finale: didascalia e "Salta" sopra la scena (il disegno è sul canvas della scena) -->
 <section class="finale" id="finale" hidden><p id="finaleCaption" role="status"></p><button type="button" class="finale-skip" id="finaleSkip">Salta ›</button></section>
 
-<script src="pixel/sprites.js?v=12"></script>
-<script src="pixel/engine.js?v=12"></script>
-<script src="pixel/room.js?v=12"></script>
-<script src="pixel/finale-flow.js?v=12"></script>
-<script src="scene.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="pixel/sprites.js?v=13"></script>
+<script src="pixel/engine.js?v=13"></script>
+<script src="pixel/room.js?v=13"></script>
+<script src="pixel/finale-flow.js?v=13"></script>
+<script src="scene.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
