@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Cena di Natale 2026 - Tra mille impegni e Secret Santa</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='26' y='24' width='12' height='34' rx='2' fill='%23f3e6cc'/%3E%3Cpath d='M32 4 C40 14 38 22 32 24 C26 22 24 14 32 4Z' fill='%23ffa733'/%3E%3C/svg%3E">
+<meta property="og:title" content="Cena di Natale 2026 - Tra mille impegni e Secret Santa">
+<meta property="og:description" content="L'appuntamento natalizio che tutti stavamo aspettando, ora con un sito per le iscrizioni">
+<meta property="og:type" content="website">
+<meta name="description" content="L'appuntamento natalizio che tutti stavamo aspettando, ora con un sito per le iscrizioni">
+<meta name="theme-color" content="#1a100b">
+<link rel="preload" href="fonts/silkscreen-bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="styles.css?v=15">
+</head>
+<body>
+<canvas id="sceneCanvas" aria-hidden="true"></canvas>
+
+<section class="intro" id="intro">
+  <div class="intro-head"><p class="intro-title">Cena di Natale</p><p data-cfg="weekdayDate">Sabato 19 dicembre 2026</p><p>dalle 20:00</p></div>
+  <button type="button" class="btn-pixel" id="introEnter">Iscriviti</button>
+</section>
+
+<div class="page hold" id="page">
+
+  <!-- ===== IL TAVOLO: il biglietto da compilare ===== -->
+  <main class="desk">
+    <div class="preview-note" id="previewNote" hidden>Anteprima: le risposte non vengono ancora salvate.</div>
+
+    <div class="card" id="card">
+      <div class="twine" aria-hidden="true">
+        <svg viewBox="0 0 60 34" class="bow">
+          <path d="M30 17 C18 2 4 4 6 15 C8 25 20 22 30 17Z M30 17 C42 2 56 4 54 15 C52 25 40 22 30 17Z" fill="none" stroke="#f0dfc0" stroke-width="3"/>
+          <path d="M30 17 L22 32 M30 17 L38 32" stroke="#f0dfc0" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="30" cy="17" r="4" fill="#d9c3a0"/>
+        </svg>
+      </div>
+
+      <header class="sheet-head">
+        <h1 class="sheet-title">Cena di Natale</h1>
+        <p class="sheet-date" data-cfg="weekdayDate">Sabato 19 dicembre 2026</p>
+      </header>
+
+      <canvas id="progressCanvas" class="progress-track" aria-hidden="true"></canvas>
+      <p class="progress-label" id="progressLabel" aria-live="polite"></p>
+
+      <form id="xmasForm" novalidate>
+        <!-- honeypot: invisibile agli umani, riempito dai bot -->
+        <div class="hp" aria-hidden="true">
+          <label>Se sei umano lascia vuoto questo campo
+            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="restore-note" id="restoreNote" role="status">Abbiamo ritrovato le risposte da dove le avevi lasciate.</div>
+
+        <div class="steps" id="steps">
+          <section class="step step-active">
+            <span class="slate">Il segnaposto</span>
+            <h2 tabindex="-1">Chi viene a cena</h2>
+
+            <label class="lbl" for="nome">Nome</label>
+            <input type="text" id="nome" name="nome" required placeholder="Mario" autocomplete="given-name" aria-describedby="err-nome">
+            <div class="error-msg" id="err-nome" role="alert">Serve il tuo nome per il segnaposto.</div>
+
+            <label class="lbl" for="email">Email</label>
+            <span class="hint" id="hint-email">Solo per riconoscere la tua risposta e per eventuali avvisi sulla serata.</span>
+            <input type="email" id="email" name="email" required placeholder="nome@esempio.it" autocomplete="email" aria-describedby="hint-email err-email err-email-dup">
+            <div class="error-msg" id="err-email" role="alert">Serve un'email valida.</div>
+            <div class="error-msg" id="err-email-dup" role="alert">Questa email ha già risposto. Se vuoi cambiare qualcosa, scrivi ad Arturo.</div>
+
+            <fieldset>
+              <legend>Ci sarai?</legend>
+              <div class="opt-list">
+                <label class="opt"><input type="radio" name="conferma" value="si" checked><span>Sì, apparecchiate anche per me</span></label>
+                <label class="opt"><input type="radio" name="conferma" value="forse"><span>Forse, ma conto di esserci</span></label>
+                <label class="opt"><input type="radio" name="conferma" value="no"><span>No, quest'anno non riesco</span></label>
+              </div>
+            </fieldset>
+
+            <div class="conditional open" id="attending-wrap">
+              <div class="conditional-inner">
+                <fieldset>
+                  <legend>Vieni in compagnia?</legend>
+                  <div class="opt-list">
+                    <label class="opt"><input type="radio" name="partecipazione" value="solo" checked><span>Vengo da solo/a</span></label>
+                    <label class="opt"><input type="radio" name="partecipazione" value="plus1"><span>Vengo con un +1</span></label>
+                  </div>
+                  <div class="conditional" id="plus1-wrap" inert>
+                    <div class="conditional-inner">
+                      <label class="lbl" for="plus1nome">Nome del tuo +1</label>
+                      <input type="text" id="plus1nome" name="plus1nome" placeholder="Nome dell'accompagnatore">
+                    </div>
+                  </div>
+                </fieldset>
+              </div>
+            </div>
+          </section>
+
+          <section class="step">
+            <span class="slate">Sotto l'albero, anzi in tavola</span>
+            <h2 tabindex="-1">Cosa porti</h2>
+            <fieldset>
+              <legend>Con cosa contribuisci alla cena?</legend>
+              <div class="opt-list">
+                <label class="opt"><input type="checkbox" name="contributo" value="Antipasto"><span>Antipasto</span></label>
+                <label class="opt"><input type="checkbox" name="contributo" value="Secondo"><span>Secondo</span></label>
+                <label class="opt"><input type="checkbox" name="contributo" value="Contorno"><span>Contorno</span></label>
+                <label class="opt"><input type="checkbox" name="contributo" value="Dolce"><span>Dolce</span></label>
+                <label class="opt"><input type="checkbox" name="contributo" value="Bevande"><span>Bevande</span></label>
+              </div>
+            </fieldset>
+            <label class="lbl" for="dettaglio">Dettagli (facoltativo)</label>
+            <input type="text" id="dettaglio" name="dettaglio" placeholder="Es. due bottiglie di rosso, un tiramisù...">
+          </section>
+
+          <section class="step">
+            <span class="slate">Per fare la spesa</span>
+            <h2 tabindex="-1">La quota</h2>
+            <div class="quota-line">
+              <span>Quota di partecipazione</span>
+              <span class="amount" id="quota-amount">5€</span>
+            </div>
+            <p class="note">La quota serve a coprire i costi di preparazione del primo, a base di pasta fresca (ancora da scegliere).</p>
+            <fieldset>
+              <legend>Come vuoi pagare?</legend>
+              <div class="opt-list">
+                <label class="opt"><input type="radio" name="metodo_pagamento" value="online" checked><span>Pago online</span></label>
+                <label class="opt"><input type="radio" name="metodo_pagamento" value="contanti"><span>Pago la sera della cena</span></label>
+              </div>
+            </fieldset>
+            <div class="conditional open" id="online-wrap">
+              <div class="conditional-inner">
+                <div class="pay-buttons">
+                  <a class="pay-btn" href="https://www.paypal.me/ArturoScalori" target="_blank" rel="noopener">Paga con PayPal</a>
+                  <a class="pay-btn" href="https://web.satispay.com/download/qrcode/S6Y-CON--C128DABC-9807-4413-AE7B-C13BFABB9F34?locale=it" target="_blank" rel="noopener">Paga con Satispay</a>
+                </div>
+              </div>
+            </div>
+            <label class="opt">
+              <input type="checkbox" id="accetto" name="accetto" required>
+              <span>Confermo la mia presenza e accetto di versare la quota</span>
+            </label>
+            <div class="error-msg" id="err-accetto" role="alert">Serve la conferma della quota per completare la risposta.</div>
+          </section>
+        </div>
+
+        <div class="step-nav" id="stepNav">
+          <button type="button" class="btn btn-ghost" id="btnBack">← Indietro</button>
+          <button type="button" class="btn btn-primary" id="btnNext">Avanti →</button>
+        </div>
+
+        <div class="form-error" id="formError" role="alert"></div>
+
+        <button type="submit" class="btn btn-primary submit-btn" id="submitBtn">Invia la risposta</button>
+      </form>
+
+      <div class="success" id="success" role="status" hidden>
+        <div class="stamp" id="stamp">CI SARÒ</div>
+        <h2 class="success-title" id="successTitle" tabindex="-1">Ci vediamo il 19 dicembre!</h2>
+        <p class="success-text" id="successText"></p>
+        <p class="success-text" id="successPay" hidden></p>
+        <p class="success-note" id="successNote" hidden></p>
+        <a class="btn btn-primary cal-link" id="calLink" href="#" target="_blank" rel="noopener">Aggiungi al calendario</a>
+      </div>
+
+      <details class="privacy" id="privacy">
+        <summary>Privacy: come usiamo i tuoi dati</summary>
+        <div class="privacy-body">
+          <p>Le risposte che inserisci (nome, email e le altre scelte del modulo) servono solo a organizzare la cena.</p>
+          <p>Le raccoglie e le legge solo Arturo, che le conserva in un Foglio Google (servizio di Google LLC). Non vengono condivise con nessun altro né usate per altri scopi.</p>
+          <p>Tutti i dati verranno cancellati entro <span data-cfg="retentionDays">30</span> giorni dalla cena, cioè entro il <strong data-cfg="retentionEnd">18 gennaio 2027</strong>.</p>
+          <p>Puoi chiedere in qualsiasi momento di vederli, correggerli o cancellarli scrivendo a <a class="contact-email" data-user="theturo93" data-domain="gmail.com" href="#privacy">Arturo</a>.</p>
+          <p>I pagamenti avvengono direttamente su PayPal o Satispay: questo sito non vede né salva dati di pagamento.</p>
+        </div>
+      </details>
+    </div>
+  </main>
+</div>
+
+<!-- finale: didascalia e "Salta" sopra la scena (il disegno è sul canvas della scena) -->
+<section class="finale" id="finale" hidden><p id="finaleCaption" role="status"></p><button type="button" class="finale-skip" id="finaleSkip">Salta ›</button></section>
+
+<script src="pixel/sprites.js?v=15"></script>
+<script src="pixel/engine.js?v=15"></script>
+<script src="pixel/room.js?v=15"></script>
+<script src="pixel/finale-flow.js?v=15"></script>
+<script src="scene.js?v=15"></script>
+<script src="app.js?v=15"></script>
+</body>
+</html>
