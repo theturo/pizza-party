@@ -5,7 +5,7 @@ Le parti tra [quadre] vengono riempite in automatico.
 
 ## Anteprima del link (WhatsApp, Telegram…)
 1. Titolo: **Cena di Natale 2026 - Tra mille impegni e Secret Santa**
-2. Descrizione: **L'appuntamento natalizio che tutti stavamo aspettando, ora in veste rivista**
+2. Descrizione: **L'appuntamento natalizio che tutti stavamo aspettando, ora con un sito per le iscrizioni**
 
 ## Intro (i dinosauri davanti al camino)
 3. **Cena di Natale**
