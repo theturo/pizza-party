@@ -55,7 +55,7 @@ Tre passi. Chi risponde "No" compila solo il primo e invia da lì.
 1. **Chi viene a cena**
    - Nome (obbligatorio; basta il nome, ci si conosce tutti)
    - Email (obbligatoria; controllata sul backend per evitare doppie risposte)
-   - Ci sarai? Sì / Forse / No
+   - Ci sarai? Sì / Forse / No (Forse e No si fermano al primo passo; Forse ha un esito suo, "Aggiornaci quanto prima!")
    - Vieni in compagnia? Da solo/a / Con un +1 (se +1: nome dell'accompagnatore)
 2. **Cosa porti** — caselle multiple: Antipasto, Secondo, Contorno, Dolce, Bevande
    (nessuna è obbligatoria) + campo libero facoltativo per i dettagli.

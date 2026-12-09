@@ -79,8 +79,7 @@ let formStartedAt = Date.now();
 $('previewNote').hidden = SCRIPT_READY;
 
 function isAttending(){
-  const v = checked('conferma');
-  return v === 'si' || v === 'forse';
+  return checked('conferma') === 'si';   // "Forse" si ferma al primo passo, come "No"
 }
 const isPlus1 = () => checked('partecipazione') === 'plus1';
 
@@ -327,7 +326,13 @@ function showResult(payload, opts){
   sPay.hidden = true;
   sNote.hidden = true;
 
-  if(!attending){
+  if(checked('conferma') === 'forse'){
+    stamp.textContent = "DA CONFERMARE";
+    stamp.classList.add('muted');
+    $('successTitle').textContent = "Aggiornaci quanto prima!";
+    $('successText').textContent = "Ci farebbe piacere averti dei nostri. Appena sai se ci sei, scrivi ad Arturo.";
+    calLink.hidden = true;
+  } else if(!attending){
     stamp.textContent = "ASSENTE GIUSTIFICATO";
     stamp.classList.add('muted');
     $('successTitle').textContent = "Ci mancherai!";
@@ -408,9 +413,9 @@ const DEV_FAIL = ['localhost', '127.0.0.1'].indexOf(location.hostname) !== -1
   && new URLSearchParams(location.search).get('simula') === 'fallimento';
 
 // Didascalie del finale (provvisorie, come i testi di prima).
-function finaleCaptions(attending){
+function finaleCaptions(){
   return ["Pieghiamo il biglietto...", "...lo chiudiamo nella busta...",
-    attending ? "...ed è consegnato!" : "...e ti teniamo il posto per l'anno prossimo."];
+    checked('conferma') === 'no' ? "...e ti teniamo il posto per l'anno prossimo." : "...ed è consegnato!"];
 }
 
 let submitting = false;   // un secondo tocco su "Invia" durante il finale non fa nulla
@@ -435,7 +440,7 @@ form.addEventListener('submit', async e => {
     if(currentIndex === 0 && !(await checkDuplicate(submitBtn))) return;
 
     const payload = buildPayload();
-    const captions = finaleCaptions(attending);
+    const captions = finaleCaptions();
 
     // anti-spam: honeypot + invio troppo rapido (finto successo, nessun invio)
     if($('website').value.trim() || (Date.now() - formStartedAt) < 3000){

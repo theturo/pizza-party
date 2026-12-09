@@ -5,7 +5,9 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 
 test('nessuna traccia del Secret Santa in pagina e logica', () => {
   for (const f of ['natale/index.html', 'natale/app.js']) {
-    assert.doesNotMatch(read(f), /secret|ss-step|ss_plus1|ss-plus1/i, f);
+    // il titolo della pagina cita il Secret Santa per scelta di Arturo: si controlla solo il resto
+    const body = read(f).replace(/<title>[^<]*<\/title>|<meta property="og:title"[^>]*>/g, '');
+    assert.doesNotMatch(body, /secret|ss-step|ss_plus1|ss-plus1/i, f);
   }
 });
 
